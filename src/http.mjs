@@ -57,11 +57,14 @@ export function createRouter(load) {
         const result = await service.search({ limit: rss ? 20 : 10, ...parsed.data });
         return rss ? reply(feed(result.items, result.as_of, url), 'application/rss+xml') : reply(result);
       }
-      if (url.search) return error(400, 'This route has no filters.');
-      if (path === '/sitemap.xml') return reply(sitemap(await load()), 'application/xml');
+      if (path === '/sitemap.xml' && !url.search) return reply(sitemap(await load()), 'application/xml');
       const match = path.match(/^\/(api\/)?(articles|events)\/([^/]+)$/);
       if (!match) return error(404, 'Path not found.');
       const [, api, group, id] = match;
+      // Vercel may append the captured path ID to the rewritten request.
+      if (url.search && !(url.searchParams.size === 1 && params.id === id)) {
+        return error(400, 'This route has no filters.');
+      }
       const isEvent = group === 'events';
       if (!(isEvent ? eventId : articleId).test(id)) return error(400, 'Invalid ID.');
       const result = isEvent ? await service.event(id) : await service.article(id);

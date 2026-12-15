@@ -54,6 +54,10 @@ test('REST supports pagination, typed results and strict filters', async () => {
   }
   assert.equal((await read('/api/articles/' + one.id)).status, 200);
   assert.equal((await read('/api/events/' + one.event)).status, 200);
+  assert.equal((await read('/articles/' + one.id + '?id=' + one.id)).status, 200);
+  assert.equal((await read('/events/' + one.event + '?id=' + one.event)).status, 200);
+  assert.equal((await read('/articles/' + one.id + '?id=' + two.id)).status, 400);
+  assert.equal((await read('/api/articles/' + one.id + '?raw=true')).status, 400);
   assert.equal((await read('/api/unknown')).status, 404);
   const unavailable = createRouter(async () => { throw new Error('private'); });
   const failure = await unavailable(new Request('https://example.com/api/search'));
