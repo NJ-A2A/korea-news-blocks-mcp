@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
   <title>한국 뉴스 핵심 문장 검색 · Korea News Blocks | NestLinker</title>
   <meta name="description" content="Search Korean news briefs by keyword, number or topic. 한국 뉴스 핵심 문장 검색 · 韩国新闻要点检索. Cite publisher, date and paragraph. MCP, REST API and RSS.">
   <link rel="canonical" href="https://korea-news-blocks-mcp.vercel.app/">
@@ -17,60 +18,72 @@
 </head>
 <body>
   <header class="masthead">
-    <a href="/" class="brand">NestLinker <span>News Blocks</span></a>
-    <nav aria-label="Language" class="languages">
-      <a lang="ko" href="/?lang=ko" aria-current="page">한국어</a>
-      <a lang="zh" href="/?lang=zh">中文</a>
-      <a lang="en" href="/?lang=en">EN</a>
-    </nav>
+    <div class="topbar">
+      <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span><b>NestLinker</b><span class="brand-product">News Blocks</span></a>
+      <nav aria-label="Language" class="languages">
+        <a lang="ko" href="/?lang=ko" aria-current="page">한국어</a>
+        <a lang="zh" href="/?lang=zh">中文</a>
+        <a lang="en" href="/?lang=en">EN</a>
+      </nav>
+    </div>
   </header>
   <main>
-    <section class="intro">
-      <h1 data-label="heading">한국 뉴스 핵심 문장 검색</h1>
-      <p data-label="intro">기사의 요점을 한 문장씩 읽고 매체와 발행일, 문단 번호로 출처를 확인하세요. 주제어는 한국어·중국어·영어로 검색할 수 있습니다.</p>
-      <form role="search" id="search" action="/">
-        <div class="query">
-          <input type="search" name="q" id="q" maxlength="80" placeholder="주제어, 한국어 키워드 또는 숫자" aria-label="검색어">
-          <button type="submit" data-label="search">검색</button>
-        </div>
-        <div id="examples" class="examples"></div>
-      </form>
+    <section class="intro" aria-labelledby="search-heading">
+      <div class="intro-content">
+        <p class="edition">NESTLINKER <span></span> KOREA NEWS</p>
+        <h1 id="search-heading" data-label="heading">한국 뉴스 블록 검색</h1>
+        <p class="intro-copy" data-label="intro">한국 보도의 핵심을 문단 단위로 검색하고 출처를 확인하세요.</p>
+        <form role="search" id="search" action="/">
+          <div class="query">
+            <span class="search-icon" aria-hidden="true"></span>
+            <input type="search" name="q" id="q" maxlength="80" placeholder="주제어, 한국어 키워드 또는 숫자" aria-label="검색어">
+            <button type="submit" data-label="search">검색</button>
+          </div>
+          <div id="examples" class="examples" aria-label="Topics"></div>
+        </form>
+      </div>
+      <div class="hero-example">
+        <a class="example-card" href="/articles/20261215-953b2659a13f80dd">
+          <span class="example-top"><span data-label="example">블록 예시</span><span aria-hidden="true">↗</span></span>
+          <span class="example-line" lang="ko">유아교육법 제9조에 따라 초등학교와 중학교, 고등학교에 유치원을 함께 설치할 수 있습니다.</span>
+          <span class="example-source"><span lang="ko">비건뉴스</span><span data-label="exampleParagraph">2문단</span></span>
+        </a>
+      </div>
     </section>
-    <aside>
-      <h2 data-label="connect">AI 에이전트 연결</h2>
+    <section class="results" id="results" aria-labelledby="count">
+      <div class="toolbar">
+        <div>
+          <h2 id="count" aria-live="polite" tabindex="-1" data-label="loading">검색 중…</h2>
+          <p id="snapshot"></p>
+        </div>
+        <div class="filters">
+          <select id="sector" aria-label="분야"></select>
+          <select id="kind" aria-label="블록 유형"></select>
+        </div>
+      </div>
+      <div id="items" aria-busy="true"></div>
+      <nav id="pages" aria-label="Pagination" hidden>
+        <button type="button" id="prev" data-label="prev">이전</button>
+        <span id="position"></span>
+        <button type="button" id="next" data-label="next">다음</button>
+      </nav>
+      <noscript><a href="/api/search">Korea News Blocks · JSON</a></noscript>
+    </section>
+    <aside class="integration" id="connect" aria-labelledby="connect-heading">
+      <div class="integration-icon" aria-hidden="true"><span></span></div>
+      <h2 id="connect-heading" data-label="connect">AI 에이전트 연결</h2>
       <p data-label="how">MCP 클라이언트에 아래 주소를 추가하세요.</p>
       <div class="endpoint">
         <code id="endpoint">https://korea-news-blocks-mcp.vercel.app/mcp</code>
         <button type="button" id="copy" data-label="copy" aria-live="polite">복사</button>
       </div>
-      <p class="hint" data-label="start">list_topics로 주제어를 찾고 search_korea_news_blocks로 검색하세요.</p>
-      <nav class="resources" aria-label="API">
+      <nav class="resources" aria-label="API and feeds">
         <a href="/llms.txt">llms.txt</a>
         <a href="/openapi.json">REST API</a>
         <a href="/rss.xml">RSS</a>
         <a href="https://github.com/NJ-A2A/korea-news-blocks-mcp">GitHub</a>
       </nav>
     </aside>
-    <section class="results" id="results" aria-labelledby="count">
-      <div class="toolbar">
-        <h2 id="count" aria-live="polite" tabindex="-1" data-label="loading">검색 중…</h2>
-        <div class="filters">
-          <select id="sector" aria-label="분야"></select>
-          <select id="kind" aria-label="블록 유형"></select>
-        </div>
-      </div>
-      <div class="context">
-        <span id="snapshot"></span>
-        <span data-label="grouping">같은 사건으로 자동 분류한 보도는 서로 다른 사건일 수 있습니다.</span>
-      </div>
-      <div id="items"></div>
-      <nav id="pages" aria-label="Pagination" hidden>
-        <button id="prev" data-label="prev">이전</button>
-        <span id="position"></span>
-        <button id="next" data-label="next">다음</button>
-      </nav>
-      <noscript>검색 화면은 JavaScript가 필요합니다. <a href="/api/search">Korea News Blocks · JSON</a></noscript>
-    </section>
   </main>
 </body>
 </html>

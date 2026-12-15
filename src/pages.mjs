@@ -93,8 +93,8 @@ export function detail(result, isEvent) {
   const path = isEvent ? '/events/' + encodeURIComponent(result.event) : '/articles/' + encodeURIComponent(result.id);
   const date = isEvent ? '' : `<time datetime="${escape(result.published_at)}">${escape(stamp(result.published_at))}</time>`;
   const rows = facts.map(({ slot, line, sources }, i) => {
-    const paragraphs = isEvent ? '' : ' · ' + sources.map(s => escape(s.paragraph) + '문단').join(', ');
-    const refs = isEvent ? '<ul>' + sources.map(s => source(s.article, s.paragraph)).join('') + '</ul>' : '';
+    const paragraphs = isEvent ? '' : '<span> · ' + sources.map(s => escape(s.paragraph) + '문단').join(', ') + '</span>';
+    const refs = isEvent ? '<ul aria-label="보도 출처">' + sources.map(s => source(s.article, s.paragraph)).join('') + '</ul>' : '';
     const content = i === 0 ? `<h1>${escape(line)}</h1>` : `<p>${escape(line)}</p>`;
     return `<section><strong>${slots[slot]}${paragraphs}</strong>${content}${refs}</section>`;
   }).join('');
@@ -111,29 +111,63 @@ export function detail(result, isEvent) {
   <link rel="alternate" type="application/json" href="${origin}/api${path}">
   <link rel="alternate" type="application/rss+xml" href="${origin}/rss.xml">
   <style>
-    body { margin: auto; max-width: 760px; padding: 0 clamp(20px, 5vw, 48px) 64px;
-      background: #faf9f4; color: #12253e; font: 17px/1.65 system-ui, sans-serif;
-      word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-    a { color: #164fdb; text-decoration: none; }
-    a:hover { text-decoration: underline; text-underline-offset: 4px; }
-    nav, header, li { display: flex; gap: 4px 16px; align-items: baseline; flex-wrap: wrap; }
-    nav, header { justify-content: space-between; }
-    nav { padding: 22px 0; border-bottom: 3px double; font-weight: 600; }
-    nav b { font: bold 1.5rem Georgia, serif; color: #12253e; letter-spacing: -.04em; }
-    header { margin: 38px 0 8px; font-weight: 650; }
-    time, li, strong { font-size: .94rem; }
-    time, li { color: #536274; font-weight: 400; }
-    section, footer { border-top: 1px solid #ccd1d2; padding: 22px 0; }
-    strong { color: #164fdb; }
-    h1, p { margin: 6px 0 0; letter-spacing: -.025em; text-wrap: pretty; }
-    h1 { font-size: clamp(1.4rem, 3.5vw, 1.95rem); line-height: 1.45; }
-    p { font-size: 1.15rem; }
-    ul { margin: 14px 0 0; padding: 0; list-style: none; }
-    li { padding: 4px 0; }
-    li a { font-weight: 600; }
-    footer { font-weight: 600; }
+    :root { --ink: #112542; --blue: #2954db; --muted: #566b86; --rule: #e1e7f1; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f8fc; color: var(--ink);
+      font: 1rem/1.6 system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
+    a { color: var(--blue); text-decoration: none; text-underline-offset: .22em; }
+    a:hover { text-decoration: underline; }
+    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+    nav { background: white; border-bottom: 1px solid var(--rule); }
+    nav div, .brand, header { display: flex; align-items: center; flex-wrap: wrap; }
+    nav div { min-height: 72px; max-width: 1160px; margin: auto; width: 92%; gap: 6px 22px;
+      padding: 10px 0; font-size: .94rem; font-weight: 650; }
+    .brand { margin-right: auto; color: var(--ink); font-size: 1.26rem; font-weight: 780;
+      gap: 8px; letter-spacing: -.045em; }
+    .brand:hover { text-decoration: none; }
+    .brand::before { content: ""; width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(var(--blue), var(--blue)) 9px 10px / 16px 2px no-repeat,
+        linear-gradient(var(--blue), var(--blue)) 9px 16px / 16px 2px no-repeat,
+        linear-gradient(var(--blue), var(--blue)) 9px 22px / 10px 2px no-repeat #edf3ff; }
+    .brand span { color: var(--muted); font-size: .95rem; font-weight: 550; letter-spacing: -.02em; }
+    .json { color: var(--muted); border: 1px solid var(--rule); border-radius: 9px;
+      padding: 6px 12px; font-size: .87rem; }
+    main { width: min(92%, 820px); margin: clamp(24px, 5vw, 58px) auto 64px;
+      background: white; border: 1px solid var(--rule); border-radius: 20px;
+      padding: 0 clamp(20px, 5vw, 44px); box-shadow: 0 8px 32px #11254206; }
+    header { justify-content: space-between; gap: 4px 16px; padding: 22px 0;
+      font-weight: 700; letter-spacing: -.02em; }
+    time, li, strong, footer { font-size: .91rem; }
+    time, li, strong span { color: var(--muted); font-weight: 450; letter-spacing: 0; }
+    section, footer { border-top: 1px solid var(--rule); padding: clamp(21px, 3vw, 30px) 0; }
+    strong { color: var(--blue); }
+    h1, p { margin: 8px 0 0; text-wrap: pretty; }
+    h1 { font-size: clamp(1.42rem, 3.3vw, 1.92rem); line-height: 1.48; letter-spacing: -.038em; }
+    p { font-size: clamp(1.06rem, 2vw, 1.2rem); line-height: 1.72; letter-spacing: -.022em; }
+    ul { margin: 18px 0 0; padding: 10px 16px; list-style: none;
+      background: #f6f8fc; border-radius: 12px; }
+    li { display: grid; grid-template-columns: 1fr auto auto; gap: 0 16px; align-items: baseline;
+      padding: 7px 0; }
+    li + li { border-top: 1px solid var(--rule); }
+    li a, footer a { font-weight: 650; }
+    li span { min-width: 4em; text-align: right; }
+    footer a { display: inline-block; padding: 10px 16px; border-radius: 10px; background: #edf3ff; }
+    footer a:hover, .json:hover { background: #e4ecff; text-decoration: none; color: var(--blue); }
+    @media (max-width: 540px) {
+      nav div { min-height: 64px; gap: 6px 12px; }
+      .brand span { display: none; }
+      .json { padding: 5px 9px; }
+      header { padding: 18px 0; }
+      li { grid-template-columns: 1fr auto; }
+      li time { grid-area: 2 / 1 / 3 / -1; }
+    }
   </style></head><body>
-  <nav><a href="/"><b>NestLinker</b> 뉴스 검색</a><a href="/api${path}">JSON</a></nav>
+  <nav aria-label="뉴스 블록"><div>
+    <a class="brand" href="/">NestLinker <span>News Blocks</span></a>
+    <a href="/#search">뉴스 검색</a>
+    <a class="json" href="/api${path}" type="application/json">JSON</a>
+  </div></nav>
   <main>
     <header>${context}${date}</header>
     ${rows}
