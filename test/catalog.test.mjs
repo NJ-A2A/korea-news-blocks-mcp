@@ -83,6 +83,66 @@ test('REST supports pagination, typed results and strict filters', async () => {
   assert.doesNotMatch(await failure.text(), /private/);
 });
 
+test('homepage pulse ranks distinct recent reports and links topic co-occurrences with public evidence', async () => {
+  function report(number, published_at, topic, publisher = one.publisher) {
+    return {
+      ...one,
+      id: published_at.slice(0, 10).replaceAll('-', '') + '-' + String(number).padStart(16, '0'),
+      published_at,
+      publisher,
+      blocks: [{ kind: 'fact', slot: 'lead', line: '소비자 조사는 이달 말까지 진행합니다.', paragraph: 1, topics: [topic] }],
+    };
+  }
+  const newerFromSamePublisher = report(7, '2026-12-15T10:45+09:00', '보험');
+  newerFromSamePublisher.blocks = Array.from({ length: 4 }, (_, i) => ({
+    ...newerFromSamePublisher.blocks[0], paragraph: i + 1, cue: '보험 가입',
+  }));
+  const newest = report(8, '2026-12-15T10:50+09:00', '보험', 'Third Outlet');
+  const third = report(9, '2026-12-15T10:30+09:00', '보험', 'Fourth Outlet');
+  const pulseIndex = parseSnapshot({
+    as_of: sample.as_of,
+    articles: [
+      one,
+      report(2, '2026-12-14T11:01+09:00', '보험', 'Second Outlet'),
+      report(3, '2026-12-15T11:00+09:00', '증시'),
+      report(4, '2026-12-14T11:00+09:00', '의료'),
+      report(5, '2026-12-15T11:01+09:00', '부동산'),
+      report(6, '2026-12-15', '금리'),
+      newerFromSamePublisher,
+      newest,
+      third,
+    ],
+  });
+  const pulseRoute = createRouter(async () => pulseIndex);
+  const url = 'https://example.com/api/pulse';
+  const response = await pulseRoute(new Request(url));
+  assert.equal(response.status, 200);
+  const result = await response.json();
+  assert.equal(result.as_of, sample.as_of);
+  assert.equal(result.window_hours, 24);
+  assert.equal(result.method, 'article-cooccurrence');
+  assert.equal(result.topics[0].label, '보험');
+  assert.ok(result.topics[0].aliases.includes('insurance'));
+  assert.deepEqual(Object.fromEntries(result.topics.map(({ label, reports }) => [label, reports])), {
+    '보험': 5, '보험료': 1, '반도체': 1, '증시': 1,
+  });
+  assert.equal(result.relations.length, 3);
+  assert.equal(result.relations[0].similarity, 1);
+  assert.deepEqual(result.relations.find(edge => edge.source === '보험' && edge.target === '반도체'), {
+    source: '보험', target: '반도체', similarity: 1 / Math.sqrt(5), shared_reports: 1,
+  });
+  assert.deepEqual(Object.keys(result.evidence), result.topics.map(({ label }) => label));
+  assert.deepEqual(result.evidence['보험'].map(({ id }) => id), [
+    newest.id, newerFromSamePublisher.id, third.id,
+  ]);
+  assert.deepEqual(result.evidence['보험'][1].blocks, newerFromSamePublisher.blocks.slice(0, 3));
+  assert.deepEqual(result.evidence['보험료'], [{
+    id: one.id, publisher: one.publisher, published_at: one.published_at, blocks: [one.blocks[0]],
+  }]);
+  assert.equal((await pulseRoute(new Request(url + '?window=12'))).status, 400);
+  assert.equal(await (await pulseRoute(new Request(url, { method: 'HEAD' }))).text(), '');
+});
+
 test('RSS and citation pages link to structured records', async () => {
   const xml = await (await read('/rss.xml?q=insurance&kind=num')).text();
   assert.match(xml, /<rss version="2.0"/);
@@ -95,5 +155,12 @@ test('RSS and citation pages link to structured records', async () => {
   const html = await (await read('/events/' + one.event)).text();
   assert.equal(html.split(one.blocks[0].line + '</h1>').length, 2);
   assert.ok(html.includes('/articles/' + one.id) && html.includes('/articles/' + two.id));
-  assert.match(await (await read('/sitemap.xml')).text(), /<loc>https:/);
+  const index = await (await read('/sitemap.xml')).text();
+  assert.match(index, /<loc>https:\/\/[^<]+\/news<\/loc>/);
+  assert.ok(index.includes('/articles/' + one.id));
+  const browse = await read('/news');
+  assert.equal(browse.status, 200);
+  assert.match(browse.headers.get('content-type'), /^text\/html/);
+  assert.ok((await browse.text()).includes('/articles/' + one.id));
+  assert.match(page, /<meta name="description" content=/);
 });

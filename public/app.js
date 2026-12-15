@@ -5,7 +5,7 @@ const sectors = ['insurance', 'finance', 'tech', 'health', 'property', 'mobility
 const kinds = ['fact', 'num', 'say', 'rule', 'back', 'next'];
 const labels = {
   ko: {
-    heading: '한국 뉴스 블록 검색', example: '블록 예시', exampleParagraph: '2문단', search: '검색', placeholder: '주제어, 한국어 키워드 또는 숫자',
+    heading: '한국 뉴스 블록 검색', browse: '한국 뉴스 브리핑', example: '블록 예시', exampleParagraph: '2문단', search: '검색', placeholder: '주제어, 한국어 키워드 또는 숫자',
     intro: '한국 보도의 핵심을 문단 단위로 검색하고 출처를 확인하세요.',
     noLine: '아직 공개할 수 있는 요약문이 없습니다.',
     examples: ['보험', '반도체', '금리', '삼성전자', '전기차'],
@@ -21,7 +21,7 @@ const labels = {
     reset: '전체 보기', error: '지금은 검색 결과를 가져올 수 없습니다.', retry: '다시 시도', prev: '이전', next: '다음',
   },
   zh: {
-    heading: '韩国新闻板块检索', example: '板块示例', exampleParagraph: '第 2 段', search: '搜索', placeholder: '主题词、韩语关键词或数字',
+    heading: '韩国新闻板块检索', browse: '浏览韩国新闻简报', example: '板块示例', exampleParagraph: '第 2 段', search: '搜索', placeholder: '主题词、韩语关键词或数字',
     intro: '检索韩国报道的段落要点，查看媒体、日期和段号。',
     noLine: '暂无可公开短句。',
     examples: ['保险', '半导体', '利率', '三星电子', '电动汽车'],
@@ -37,7 +37,7 @@ const labels = {
     reset: '查看全部', error: '暂时无法获取搜索结果。', retry: '重试', prev: '上一页', next: '下一页',
   },
   en: {
-    heading: 'Search Korean news blocks', example: 'Sample block', exampleParagraph: 'Paragraph 2', search: 'Search', placeholder: 'Topic, Korean keyword or number',
+    heading: 'Search Korean news blocks', browse: 'Browse Korean news', example: 'Sample block', exampleParagraph: 'Paragraph 2', search: 'Search', placeholder: 'Topic, Korean keyword or number',
     intro: 'Find the key points in Korean reporting, with a source and paragraph for each.',
     noLine: 'No public summary is available yet.',
     examples: ['Insurance', 'Semiconductors', 'Interest rates', 'Samsung', 'Electric vehicles'],
@@ -244,6 +244,15 @@ async function load() {
 
 byId('search').addEventListener('submit', event => {
   event.preventDefault();
+  navigate(0, true);
+});
+byId('pulse-search-link')?.addEventListener('click', event => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const topic = new URL(event.currentTarget.href).searchParams.get('q');
+  if (!topic) return;
+  event.preventDefault();
+  query.value = topic;
+  sector.value = kind.value = '';
   navigate(0, true);
 });
 sector.addEventListener('change', () => navigate());

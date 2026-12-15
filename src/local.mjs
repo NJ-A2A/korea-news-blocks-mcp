@@ -6,6 +6,9 @@ import api from '../api/index.mjs';
 const base = 'http://127.0.0.1:4390';
 const assets = new Map([
   ['/', 'text/html'], ['/app.js', 'text/javascript'], ['/style.css', 'text/css'],
+  ['/pulse.js', 'text/javascript'], ['/pulse.css', 'text/css'],
+  ['/pulse-article.js', 'text/javascript'], ['/pulse-article.css', 'text/css'],
+  ['/pulse-map.js', 'text/javascript'], ['/pulse-map.css', 'text/css'],
   ['/llms.txt', 'text/plain'], ['/robots.txt', 'text/plain'], ['/openapi.json', 'application/json'],
 ]);
 createServer(async (req, res) => {

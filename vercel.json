@@ -17,6 +17,10 @@
       "destination": "/api"
     },
     {
+      "source": "/api/pulse",
+      "destination": "/api"
+    },
+    {
       "source": "/api/articles/:id",
       "destination": "/api"
     },
@@ -30,6 +34,10 @@
     },
     {
       "source": "/events/:id",
+      "destination": "/api"
+    },
+    {
+      "source": "/news",
       "destination": "/api"
     },
     {

@@ -8,6 +8,10 @@ Search South Korean reporting by **Korean keyword, number, or topic in Korean, C
 
 每篇报道最多提炼四条可独立阅读的韩语短句。可用中韩英主题词、韩语关键词或数字检索，即使新出现的机构名、法规名还没有对应标签，也能搜到提炼句里的提及。引用时请附媒体、日期、段号和该篇报道的板块链接。公开接口提供改述和出处，原文、原标题、直接引语及原文链接保留在私有系统。
 
+## Browse and cite
+
+The [Korean news briefing](https://korea-news-blocks-mcp.vercel.app/news) links directly to public reports and their cited paragraphs. Its HTML is readable without JavaScript. See the [sitemap](https://korea-news-blocks-mcp.vercel.app/sitemap.xml) for recent article and event pages.
+
 ## Connect an AI agent
 
 Use this public Streamable HTTP MCP endpoint without a key.

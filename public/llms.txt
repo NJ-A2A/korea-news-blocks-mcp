@@ -4,6 +4,8 @@
 
 ## Access
 
+- [Korean news briefings](https://korea-news-blocks-mcp.vercel.app/news) — public HTML links to recent reports and paragraph citations.
+
 - [MCP](https://korea-news-blocks-mcp.vercel.app/mcp): Streamable HTTP. Use list_topics, search_korea_news_blocks, get_article_blocks and get_news_event.
 - [OpenAPI](https://korea-news-blocks-mcp.vercel.app/openapi.json): REST operations, filters and response schemas.
 - [Topics](https://korea-news-blocks-mcp.vercel.app/api/topics?q=insurance): discover multilingual aliases. You can also search Korean text and numbers directly.

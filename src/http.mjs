@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { createService, articleId, eventId, kinds, sectors, origin } from './catalog.mjs';
 import { createHandler } from './mcp.mjs';
-import { detail, feed, sitemap } from './pages.mjs';
+import { browse, detail, feed, sitemap } from './pages.mjs';
+import { pulse } from './pulse.mjs';
 
 const query = z.string().trim().min(1).max(80).optional();
 const limit = z.string().regex(/^(?:[1-9]|1\d|20)$/).transform(Number).optional();
@@ -57,7 +58,15 @@ export function createRouter(load) {
         const result = await service.search({ limit: rss ? 20 : 10, ...parsed.data });
         return rss ? reply(feed(result.items, result.as_of, url), 'application/rss+xml') : reply(result);
       }
+      if (path === '/api/pulse') {
+        if (url.search) return error(400, 'This route has no filters.');
+        return reply(pulse(await load()));
+      }
       if (path === '/sitemap.xml' && !url.search) return reply(sitemap(await load()), 'application/xml');
+      if (path === '/news' && !url.search) {
+        headers['Content-Security-Policy'] = "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+        return reply(browse(await load()), 'text/html');
+      }
       const match = path.match(/^\/(api\/)?(articles|events)\/([^/]+)$/);
       if (!match) return error(404, 'Path not found.');
       const [, api, group, id] = match;
@@ -70,7 +79,7 @@ export function createRouter(load) {
       const result = isEvent ? await service.event(id) : await service.article(id);
       if (!result) return error(404, 'No blocks found for this ID.');
       if (api) return reply(result);
-      headers['Content-Security-Policy'] = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'";
+      headers['Content-Security-Policy'] = "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'";
       return reply(detail(result, isEvent), 'text/html');
     } catch {
       return error(503, 'Block index temporarily unavailable.');

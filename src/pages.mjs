@@ -68,15 +68,28 @@ ${entries.join('\n')}
 }
 
 export function sitemap(index) {
-  const urls = ['/', '/llms.txt', '/openapi.json', '/rss.xml'];
-  // A bounded crawl window keeps the XML small and gives indexers recent citations.
-  for (const a of index.articles.slice(0, 1000)) urls.push('/articles/' + a.id);
+  // The snapshot timestamp is not a per-page modification date.
+  const urls = new Set(['/', '/news', '/rss.xml']);
+  for (const article of index.articles) {
+    if (urls.size >= 50_000) break;
+    if (article.blocks.length) urls.add('/articles/' + article.id);
+  }
   for (const [id, group] of index.events) {
-    if (group.publishers.size > 1) urls.push('/events/' + id);
-    if (urls.length >= 1204) break;
+    if (urls.size >= 50_000) break;
+    if (group.publishers.size < 2) continue;
+    const publishers = new Set(group.items.filter(a => a.blocks.length).map(a => a.publisher));
+    if (publishers.size > 1) urls.add('/events/' + id);
   }
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    urls.map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n') + '</urlset>';
+    [...urls].map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n') + '</urlset>';
+}
+
+function searchMetadata(first, result, isEvent) {
+  if (!first) return '<meta name="robots" content="noindex">';
+  const { article, paragraph } = first.sources[0];
+  const citation = [article.publisher, stamp(article.published_at), paragraph + '문단'];
+  if (isEvent) citation.unshift(result.publishers + '개 매체의 관련 보도');
+  return `<meta name="description" content="${escape(citation.join(' · ') + ' — ' + first.line)}">`;
 }
 
 function source(article, paragraph) {
@@ -84,6 +97,56 @@ function source(article, paragraph) {
   return `<li><a href="${link}">${escape(article.publisher)}</a>
     <time datetime="${escape(article.published_at)}">${escape(stamp(article.published_at))}</time>
     ${paragraph ? '<span>' + escape(paragraph) + '문단</span>' : ''}</li>`;
+}
+
+
+function navigation(links) {
+  return `<header class="masthead"><div class="topbar">
+    <a href="/" class="brand"><span class="brand-mark" aria-hidden="true"></span><b>NestLinker</b><span class="brand-product">News Blocks</span></a>
+    <nav class="utility-links" aria-label="뉴스 블록">${links}</nav>
+  </div></header>`;
+}
+
+export function browse(index) {
+  const recent = index.articles.filter(article => article.blocks.length).slice(0, 24);
+  const cards = recent.map(article => `<article>
+    <h3><a href="/articles/${encodeURIComponent(article.id)}">${escape(article.blocks[0].line)}</a></h3>
+    <p>${escape(article.publisher)} · <time datetime="${escape(article.published_at)}">${escape(stamp(article.published_at))}</time> · ${article.blocks[0].paragraph}문단</p>
+  </article>`).join('');
+  return `<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080c18">
+  <title>한국 뉴스 브리핑과 문단별 출처 | NestLinker</title>
+  <meta name="description" content="한국 뉴스를 매체, 날짜, 문단 번호와 함께 읽고 인용하세요. Browse Korean news reports with paragraph citations. 韩国新闻简报及段落出处。">
+  <link rel="canonical" href="${origin}/news">
+  <link rel="alternate" type="application/rss+xml" href="${origin}/rss.xml">
+  <link rel="stylesheet" href="/style.css">
+</head><body class="reference-page">
+  ${navigation('<a href="/#search">뉴스 검색</a><a href="/rss.xml">RSS</a>')}
+  <main class="browse">
+    <div class="browse-intro">
+      <p class="edition">NESTLINKER <span></span> KOREA NEWS</p>
+      <h1>한국 뉴스 브리핑</h1>
+      <p>한국 보도의 핵심 문장과 출처를 매체, 발행일, 문단으로 확인하세요.</p>
+    </div>
+    <section class="browse-section" aria-label="보도 사례">
+      <article class="browse-case">
+        <h3>2026년 12월 15일 연구안보 포럼은 어디에서 열렸나요?</h3>
+        <p>과학기술정보통신부가 개최한 연구안보 포럼은 서울 코리아나호텔에서 열렸습니다.</p>
+        <ul>
+          <li><a href="/articles/20261215-54135a6f4670f15b">전자신문 · 2026-12-15 · 1문단</a></li>
+          <li><a href="/articles/20261215-189eb9ea11ff3d63">디지털투데이 · 2026-12-15 · 2문단</a></li>
+        </ul>
+      </article>
+    </section>
+    <section class="browse-section" aria-labelledby="recent">
+      <h2 id="recent">최근 보도</h2>
+      <div class="browse-grid">${cards}</div>
+    </section>
+    <footer class="reference-footer"><a href="/llms.txt">AI 에이전트 안내</a> · <a href="/sitemap.xml">사이트맵</a></footer>
+  </main>
+</body></html>`;
 }
 
 export function detail(result, isEvent) {
@@ -107,68 +170,15 @@ export function detail(result, isEvent) {
 <html lang="ko"><head><meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>${escape(heading)} · ${context} | NestLinker</title>
+  ${searchMetadata(facts[0], result, isEvent)}
   <link rel="canonical" href="${origin + path}">
   <link rel="alternate" type="application/json" href="${origin}/api${path}">
   <link rel="alternate" type="application/rss+xml" href="${origin}/rss.xml">
-  <style>
-    :root { --ink: #112542; --blue: #2954db; --muted: #566b86; --rule: #e1e7f1; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #f6f8fc; color: var(--ink);
-      font: 1rem/1.6 system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
-      font-variant-numeric: tabular-nums; word-break: keep-all; overflow-wrap: anywhere; }
-    a { color: var(--blue); text-decoration: none; text-underline-offset: .22em; }
-    a:hover { text-decoration: underline; }
-    :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
-    nav { background: white; border-bottom: 1px solid var(--rule); }
-    nav div, .brand, header { display: flex; align-items: center; flex-wrap: wrap; }
-    nav div { min-height: 72px; max-width: 1160px; margin: auto; width: 92%; gap: 6px 22px;
-      padding: 10px 0; font-size: .94rem; font-weight: 650; }
-    .brand { margin-right: auto; color: var(--ink); font-size: 1.26rem; font-weight: 780;
-      gap: 8px; letter-spacing: -.045em; }
-    .brand:hover { text-decoration: none; }
-    .brand::before { content: ""; width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(var(--blue), var(--blue)) 9px 10px / 16px 2px no-repeat,
-        linear-gradient(var(--blue), var(--blue)) 9px 16px / 16px 2px no-repeat,
-        linear-gradient(var(--blue), var(--blue)) 9px 22px / 10px 2px no-repeat #edf3ff; }
-    .brand span { color: var(--muted); font-size: .95rem; font-weight: 550; letter-spacing: -.02em; }
-    .json { color: var(--muted); border: 1px solid var(--rule); border-radius: 9px;
-      padding: 6px 12px; font-size: .87rem; }
-    main { width: min(92%, 820px); margin: clamp(24px, 5vw, 58px) auto 64px;
-      background: white; border: 1px solid var(--rule); border-radius: 20px;
-      padding: 0 clamp(20px, 5vw, 44px); box-shadow: 0 8px 32px #11254206; }
-    header { justify-content: space-between; gap: 4px 16px; padding: 22px 0;
-      font-weight: 700; letter-spacing: -.02em; }
-    time, li, strong, footer { font-size: .91rem; }
-    time, li, strong span { color: var(--muted); font-weight: 450; letter-spacing: 0; }
-    section, footer { border-top: 1px solid var(--rule); padding: clamp(21px, 3vw, 30px) 0; }
-    strong { color: var(--blue); }
-    h1, p { margin: 8px 0 0; text-wrap: pretty; }
-    h1 { font-size: clamp(1.42rem, 3.3vw, 1.92rem); line-height: 1.48; letter-spacing: -.038em; }
-    p { font-size: clamp(1.06rem, 2vw, 1.2rem); line-height: 1.72; letter-spacing: -.022em; }
-    ul { margin: 18px 0 0; padding: 10px 16px; list-style: none;
-      background: #f6f8fc; border-radius: 12px; }
-    li { display: grid; grid-template-columns: 1fr auto auto; gap: 0 16px; align-items: baseline;
-      padding: 7px 0; }
-    li + li { border-top: 1px solid var(--rule); }
-    li a, footer a { font-weight: 650; }
-    li span { min-width: 4em; text-align: right; }
-    footer a { display: inline-block; padding: 10px 16px; border-radius: 10px; background: #edf3ff; }
-    footer a:hover, .json:hover { background: #e4ecff; text-decoration: none; color: var(--blue); }
-    @media (max-width: 540px) {
-      nav div { min-height: 64px; gap: 6px 12px; }
-      .brand span { display: none; }
-      .json { padding: 5px 9px; }
-      header { padding: 18px 0; }
-      li { grid-template-columns: 1fr auto; }
-      li time { grid-area: 2 / 1 / 3 / -1; }
-    }
-  </style></head><body>
-  <nav aria-label="뉴스 블록"><div>
-    <a class="brand" href="/">NestLinker <span>News Blocks</span></a>
-    <a href="/#search">뉴스 검색</a>
-    <a class="json" href="/api${path}" type="application/json">JSON</a>
-  </div></nav>
-  <main>
+  <meta name="theme-color" content="#080c18">
+  <link rel="stylesheet" href="/style.css">
+</head><body class="reference-page">
+  ${navigation('<a href="/news">뉴스 브리핑</a><a href="/api' + path + '" type="application/json">JSON</a>')}
+  <main class="reference-panel">
     <header>${context}${date}</header>
     ${rows}
     ${missing.length ? '<section>' + (facts.length ? '<p>' + unavailable + '</p>' : '<h1>' + unavailable + '</h1>') + older + '</section>' : ''}
