@@ -1,0 +1,44 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "git": {
+    "deploymentEnabled": false
+  },
+  "rewrites": [
+    {
+      "source": "/mcp",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/search",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/topics",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/articles/:id",
+      "destination": "/api"
+    },
+    {
+      "source": "/api/events/:id",
+      "destination": "/api"
+    },
+    {
+      "source": "/articles/:id",
+      "destination": "/api"
+    },
+    {
+      "source": "/events/:id",
+      "destination": "/api"
+    },
+    {
+      "source": "/rss.xml",
+      "destination": "/api"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api"
+    }
+  ]
+}

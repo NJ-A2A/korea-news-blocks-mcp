@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://korea-news-blocks-mcp.vercel.app/sitemap.xml

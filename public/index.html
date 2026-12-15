@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>한국 뉴스 블록 검색 · Korea News Blocks | NestLinker</title>
+  <meta name="description" content="Search South Korean news evidence by topic, sector and event. 한국 뉴스 블록 검색 · 韩国新闻板块检索. Cite publisher, date and paragraph. MCP, REST API and RSS for AI agents.">
+  <link rel="canonical" href="https://korea-news-blocks-mcp.vercel.app/">
+  <link rel="alternate" hreflang="ko" href="https://korea-news-blocks-mcp.vercel.app/?lang=ko">
+  <link rel="alternate" hreflang="zh" href="https://korea-news-blocks-mcp.vercel.app/?lang=zh">
+  <link rel="alternate" hreflang="en" href="https://korea-news-blocks-mcp.vercel.app/?lang=en">
+  <link rel="alternate" type="application/rss+xml" title="Korea News Blocks" href="/rss.xml">
+  <link rel="service-desc" type="application/vnd.oai.openapi+json" href="/openapi.json">
+  <link rel="alternate" type="text/plain" title="AI agent guide" href="/llms.txt">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a href="/" class="brand">NestLinker <span>News Blocks</span></a>
+    <nav aria-label="Language" class="languages">
+      <a lang="ko" href="/?lang=ko" aria-current="page">한국어</a>
+      <a lang="zh" href="/?lang=zh">中文</a>
+      <a lang="en" href="/?lang=en">EN</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro">
+      <h1 data-label="heading">한국 뉴스 블록 검색</h1>
+      <p data-label="intro">주제별로 보도 내용을 분류한 태그와 수치를 찾고, 매체와 발행일, 문단 번호로 출처를 확인하세요.</p>
+      <form role="search" id="search" action="/">
+        <div class="query">
+          <input type="search" name="q" id="q" maxlength="80" placeholder="한국어, 중국어, 영어로 주제 검색" aria-label="검색어">
+          <button type="submit" data-label="search">검색</button>
+        </div>
+        <div id="examples" class="examples"></div>
+      </form>
+    </section>
+    <aside>
+      <h2 data-label="connect">AI 에이전트 연결</h2>
+      <p data-label="how">MCP 클라이언트에 아래 주소를 추가하세요.</p>
+      <div class="endpoint">
+        <code id="endpoint">https://korea-news-blocks-mcp.vercel.app/mcp</code>
+        <button type="button" id="copy" data-label="copy" aria-live="polite">복사</button>
+      </div>
+      <p class="hint" data-label="start">list_topics로 주제어를 찾고 search_korea_news_blocks로 검색하세요.</p>
+      <nav class="resources" aria-label="API">
+        <a href="/llms.txt">llms.txt</a>
+        <a href="/openapi.json">REST API</a>
+        <a href="/rss.xml">RSS</a>
+        <a href="https://github.com/NJ-A2A/korea-news-blocks-mcp">GitHub</a>
+      </nav>
+    </aside>
+    <section class="results" id="results" aria-labelledby="count">
+      <div class="toolbar">
+        <h2 id="count" aria-live="polite" tabindex="-1" data-label="loading">검색 중…</h2>
+        <div class="filters">
+          <select id="sector" aria-label="분야"></select>
+          <select id="kind" aria-label="블록 유형"></select>
+        </div>
+      </div>
+      <div class="context">
+        <span id="snapshot"></span>
+        <span data-label="grouping">같은 사건으로 자동 분류한 보도는 서로 다른 사건일 수 있습니다.</span>
+      </div>
+      <div id="items"></div>
+      <nav id="pages" aria-label="Pagination" hidden>
+        <button id="prev" data-label="prev">이전</button>
+        <span id="position"></span>
+        <button id="next" data-label="next">다음</button>
+      </nav>
+      <noscript>검색 화면은 JavaScript가 필요합니다. <a href="/api/search">Korea News Blocks · JSON</a></noscript>
+    </section>
+  </main>
+</body>
+</html>

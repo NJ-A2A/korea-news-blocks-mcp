@@ -1,0 +1,25 @@
+{
+  "name": "korea-news-blocks-mcp",
+  "version": "1.0.0",
+  "description": "Search Korean news evidence blocks by topic, issuer, event and date in Korean, Chinese and English.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "korea-news-blocks-mcp": "./src/stdio.mjs"
+  },
+  "scripts": {
+    "start": "node src/local.mjs",
+    "mcp": "node src/stdio.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

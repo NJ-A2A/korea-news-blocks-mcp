@@ -1,0 +1,120 @@
+:root {
+  --paper: #faf9f4;
+  --ink: #12253e;
+  --muted: #536274;
+  --blue: #164fdb;
+  --line: #ccd1d2;
+  --serif: Georgia, "Times New Roman", "AppleMyungjo", "Songti SC", "Noto Serif CJK KR", serif;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "PingFang SC", sans-serif;
+  font-variant-numeric: tabular-nums;
+  scroll-behavior: smooth;
+}
+
+* { box-sizing: border-box; }
+body { max-width: 1220px; margin: auto; padding: 0 clamp(20px, 4vw, 56px) 64px; }
+h1, h2, h3, p { margin: 0; }
+p { color: var(--muted); text-wrap: pretty; }
+:lang(ko) { word-break: keep-all; }
+a, button { color: var(--blue); text-decoration: none; cursor: pointer; }
+a:hover, button:hover:enabled { text-decoration: underline; text-underline-offset: .22em; }
+button, select, input { font: inherit; }
+button { background: none; border: 0; padding: 0; font-weight: 600; }
+button:disabled { color: var(--muted); opacity: .65; cursor: default; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 4px; }
+h2 { font-size: 1.24rem; letter-spacing: -.025em; }
+[hidden] { display: none !important; }
+
+.masthead, .toolbar, article header, #pages {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.masthead { min-height: 82px; border-bottom: 3px double var(--ink); }
+.brand { color: var(--ink); font: bold 1.8rem/1 var(--serif); letter-spacing: -.055em; }
+.brand span { color: var(--blue); font-weight: 400; letter-spacing: -.04em; }
+.brand:hover { text-decoration: none; }
+.languages, .resources, .examples, article footer, .tags { display: flex; align-items: center; flex-wrap: wrap; }
+.languages { gap: 16px; white-space: nowrap; font-size: .91rem; }
+.languages a { padding: 6px 0; color: var(--muted); }
+.languages a[aria-current] { color: var(--blue); font-weight: 700; box-shadow: inset 0 -2px; }
+
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(270px, 27vw, 326px);
+  align-items: start;
+  gap: 36px clamp(32px, 5vw, 68px);
+  margin-top: clamp(32px, 5vw, 64px);
+}
+h1 { font: bold clamp(2.3rem, 4.4vw, 3.7rem)/1.1 var(--serif); letter-spacing: -.045em; }
+.intro p { margin: 16px 0 23px; max-width: 64ch; }
+.query { display: flex; background: white; border: 1.5px solid var(--ink); }
+.query:focus-within { outline: 2px solid var(--blue); outline-offset: 2px; }
+.query input { min-width: 0; flex: 1; border: none; padding: 14px 18px; background: none; color: var(--ink); font-size: 1.08rem; outline: none; }
+.query input::placeholder { color: var(--muted); opacity: 1; }
+.query button { min-width: 98px; background: var(--blue); color: white; padding: 0 1.2rem; }
+.query button:hover:enabled { background: #0738ad; text-decoration: none; }
+.examples { column-gap: 17px; margin-top: 10px; font-size: .92rem; }
+.examples button { padding: 5px 0; font-weight: 500; }
+.examples button::before { content: '#'; }
+
+aside { grid-row: span 2; border-top: 3px solid var(--blue); border-bottom: 1px solid var(--ink); padding: 18px 0; }
+aside p { margin-top: 10px; }
+.endpoint { display: flex; align-items: center; gap: 15px; padding: 14px; background: #eef1f8; margin: 16px 0; }
+code { font: .88rem/1.5 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; user-select: all; }
+.endpoint button { flex: none; font-size: .9rem; min-height: 34px; }
+.hint { overflow-wrap: anywhere; font-size: .93rem; }
+.resources { gap: 10px 18px; padding-top: 18px; margin-top: 20px; border-top: 1px solid var(--line); font-size: .93rem; font-weight: 600; }
+
+.results { grid-column: 1; min-width: 0; scroll-margin-top: 20px; border-top: 2px solid var(--ink); }
+.toolbar { padding: 16px 0 10px; flex-wrap: wrap; }
+#count { outline: none; }
+.filters { display: flex; gap: 8px; }
+select { border: 1px solid var(--line); border-radius: 3px; color: var(--ink); background: transparent; font-size: .92rem; padding: 7px; cursor: pointer; }
+.context { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-bottom: 15px; color: var(--muted); font-size: .87rem; }
+#snapshot:empty { display: none; }
+#items { border-top: 1px solid var(--line); }
+#items > p, #items > button { margin-top: 20px; }
+article { padding: 22px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+article header { justify-content: start; flex-wrap: wrap; margin-bottom: 12px; gap: 4px 14px; }
+h3 { font-size: 1.15rem; letter-spacing: -.02em; }
+article header span, time, .paragraph, .kind { font-size: .88rem; color: var(--muted); }
+time { margin-left: auto; }
+.block { display: grid; grid-template-columns: minmax(5.5em, max-content) 1fr auto; gap: 10px; align-items: baseline; padding: 5px 0; }
+.tags { gap: 3px 12px; min-width: 0; }
+.tags button { color: var(--ink); text-align: start; overflow-wrap: anywhere; }
+.tags button:hover { color: var(--blue); }
+.tags strong { color: var(--blue); }
+article footer { margin-top: 14px; gap: 8px 24px; font-size: .93rem; font-weight: 600; }
+summary { font-size: .92rem; color: var(--muted); cursor: pointer; padding: 8px 0; }
+#pages { padding: 22px 0; }
+#position { font-size: .92rem; color: var(--muted); }
+
+@media (max-width: 880px) {
+  main { display: flex; flex-direction: column; align-items: stretch; gap: 28px; }
+  aside { order: 1; }
+  .endpoint { justify-content: space-between; }
+}
+
+@media (max-width: 560px) {
+  .masthead { min-height: 72px; }
+  .brand { font-size: 1.44rem; }
+  .brand span { display: block; font-size: 1.14rem; }
+  .languages { gap: 12px; font-size: .88rem; }
+  .query input { padding: 12px 10px; font-size: 1rem; }
+  .query button { min-width: 66px; padding: 0 12px; }
+  .examples { column-gap: 14px; }
+  .filters { flex: 1 1 100%; }
+  select { width: 50%; min-width: 0; }
+  .block { grid-template-columns: 1fr auto; gap: 2px 8px; }
+  .tags { grid-column: 1 / -1; grid-row: 2; }
+  .paragraph { grid-column: 2; grid-row: 1; }
+  time { flex-basis: 100%; }
+  article footer { gap: 8px 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+}

@@ -1,0 +1,20 @@
+# Nestlinker Korea News Blocks
+
+> Find evidence blocks from South Korean news by topic in Korean, Chinese and English. Public, read-only, no key. 한국 뉴스 근거 검색 · 韩国新闻依据检索.
+
+## Access
+
+- [MCP](https://korea-news-blocks-mcp.vercel.app/mcp): Streamable HTTP. Use list_topics, search_korea_news_blocks, get_article_blocks and get_news_event.
+- [OpenAPI](https://korea-news-blocks-mcp.vercel.app/openapi.json): REST operations, filters and response schemas.
+- [Topics](https://korea-news-blocks-mcp.vercel.app/api/topics?q=insurance): look up exact labels and multilingual aliases before searching.
+- [Insurance figures](https://korea-news-blocks-mcp.vercel.app/api/search?q=insurance&kind=num&limit=3): equivalent labels include 보험 and 保险.
+- [Semiconductors](https://korea-news-blocks-mcp.vercel.app/api/search?q=semiconductors&limit=3): try 반도체 or 半导体.
+- [Coverage](https://korea-news-blocks-mcp.vercel.app/api/search?limit=5): sample by recency, up to 12,000 reports from 14 sectors in the 72 hours ending at as_of. Updates depend on the collection host.
+- [RSS](https://korea-news-blocks-mcp.vercel.app/rss.xml): supports search filters.
+- [GitHub](https://github.com/NJ-A2A/korea-news-blocks-mcp): setup, stdio server and topic dictionary.
+
+## Citation workflow
+
+Use GET /api/search?q=... with one or more topic labels. All terms must match the same block. Use from and to for inclusive YYYY-MM-DD dates in Seoul. Inspect as_of for freshness. Use GET /api/articles/{id} for a single report and GET /api/events/{event} for automatically grouped reports. Event matches can be imperfect.
+
+Cite publisher, published_at, article_url and paragraph. Each block has a kind, topic tags and optionally a value marker. A tag or number indicates a mention. Check the source context before making a claim. Do not invent article text, quotes, causal links or conclusions. A say block marks attributed speech and contains no quotation.
