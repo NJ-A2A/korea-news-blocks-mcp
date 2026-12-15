@@ -36,7 +36,7 @@ h2 { font-size: 1.24rem; letter-spacing: -.025em; }
 .brand { color: var(--ink); font: bold 1.8rem/1 var(--serif); letter-spacing: -.055em; }
 .brand span { color: var(--blue); font-weight: 400; letter-spacing: -.04em; }
 .brand:hover { text-decoration: none; }
-.languages, .resources, .examples, article footer, .tags { display: flex; align-items: center; flex-wrap: wrap; }
+.languages, .resources, .examples, article footer, .block-meta { display: flex; align-items: center; flex-wrap: wrap; }
 .languages { gap: 16px; white-space: nowrap; font-size: .91rem; }
 .languages a { padding: 6px 0; color: var(--muted); }
 .languages a[aria-current] { color: var(--blue); font-weight: 700; box-shadow: inset 0 -2px; }
@@ -79,14 +79,15 @@ select { border: 1px solid var(--line); border-radius: 3px; color: var(--ink); b
 #items > p, #items > button { margin-top: 20px; }
 article { padding: 22px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
 article header { justify-content: start; flex-wrap: wrap; margin-bottom: 12px; gap: 4px 14px; }
-h3 { font-size: 1.15rem; letter-spacing: -.02em; }
-article header span, time, .paragraph, .kind { font-size: .88rem; color: var(--muted); }
+article h3 { font-size: 1rem; letter-spacing: -.02em; }
+article header span, time, .block-meta { font-size: .9rem; color: var(--muted); }
 time { margin-left: auto; }
-.block { display: grid; grid-template-columns: minmax(5.5em, max-content) 1fr auto; gap: 10px; align-items: baseline; padding: 5px 0; }
-.tags { gap: 3px 12px; min-width: 0; }
-.tags button { color: var(--ink); text-align: start; overflow-wrap: anywhere; }
-.tags button:hover { color: var(--blue); }
-.tags strong { color: var(--blue); }
+.block + .block { margin-top: 16px; }
+.block-line { color: var(--ink); font-size: 1.1rem; font-weight: 500; line-height: 1.65; }
+.block-meta { margin-top: 3px; gap: 2px 12px; }
+.block-meta .kind { font-weight: 600; }
+.block-meta button { padding: 4px 0; font-weight: 400; overflow-wrap: anywhere; }
+.block-meta button::before { content: '#'; }
 article footer { margin-top: 14px; gap: 8px 24px; font-size: .93rem; font-weight: 600; }
 summary { font-size: .92rem; color: var(--muted); cursor: pointer; padding: 8px 0; }
 #pages { padding: 22px 0; }
@@ -108,9 +109,9 @@ summary { font-size: .92rem; color: var(--muted); cursor: pointer; padding: 8px 
   .examples { column-gap: 14px; }
   .filters { flex: 1 1 100%; }
   select { width: 50%; min-width: 0; }
-  .block { grid-template-columns: 1fr auto; gap: 2px 8px; }
-  .tags { grid-column: 1 / -1; grid-row: 2; }
-  .paragraph { grid-column: 2; grid-row: 1; }
+  .block-line { font-size: 1.04rem; }
+  .block-meta { column-gap: 10px; }
+  .block-meta button { min-height: 32px; }
   time { flex-basis: 100%; }
   article footer { gap: 8px 15px; }
 }

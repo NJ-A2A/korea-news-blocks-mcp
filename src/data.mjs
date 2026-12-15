@@ -6,7 +6,7 @@ const pending = new Map();
 
 async function fetchIndex(day) {
   const path = day ? 'days/' + day + '.json' : 'recent.json';
-  const response = await fetch(dataRoot + path, {
+  const response = await fetch(dataRoot + path + '?view=claims-v2', {
     signal: AbortSignal.timeout(10000), redirect: 'error',
   });
   if (day && response.status === 404) return null;

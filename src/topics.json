@@ -759,5 +759,11 @@
   "흥국생명": ["兴国生命", "Heungkuk Life"],
   "흥국화재": ["兴国火灾", "Heungkuk Fire"],
   "흥행": ["卖座", "box office success"],
-  "희귀질환": ["罕见病", "rare diseases"]
+  "희귀질환": ["罕见病", "rare diseases"],
+  "유치원": ["幼儿园", "幼兒園", "kindergarten", "kindergartens", "preschool"],
+  "공립유치원": ["公立幼儿园", "公立幼兒園", "public kindergarten", "public kindergartens"],
+  "단설유치원": ["独立幼儿园", "独立办园", "standalone kindergarten", "independent kindergarten"],
+  "병설유치원": ["附设幼儿园", "附属幼儿园", "attached kindergarten", "school affiliated kindergarten"],
+  "유아교육법": ["幼儿教育法", "幼兒教育法", "学前教育法", "early childhood education act"],
+  "유치원알리미": ["幼儿园信息公示", "kindergarten information portal"]
 }

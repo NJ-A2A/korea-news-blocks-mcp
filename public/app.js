@@ -5,8 +5,9 @@ const sectors = ['insurance', 'finance', 'tech', 'health', 'property', 'mobility
 const kinds = ['fact', 'num', 'say', 'rule', 'back', 'next'];
 const labels = {
   ko: {
-    heading: '한국 뉴스 블록 검색', search: '검색', placeholder: '한국어, 중국어, 영어로 주제 검색',
-    intro: '주제별로 보도 내용을 분류한 태그와 수치를 찾고, 매체와 발행일, 문단 번호로 출처를 확인하세요.',
+    heading: '한국 뉴스 핵심 문장 검색', search: '검색', placeholder: '주제어, 한국어 키워드 또는 숫자',
+    intro: '기사의 요점을 한 문장씩 읽고 매체와 발행일, 문단 번호로 출처를 확인하세요. 주제어는 한국어·중국어·영어로 검색할 수 있습니다.',
+    noLine: '아직 공개할 수 있는 요약문이 없습니다.',
     examples: ['보험', '반도체', '금리', '삼성전자', '전기차'],
     sector: '전체 분야', kind: '전체 유형',
     sectors: ['보험', '금융', '기술', '건강', '부동산', '교통', '에너지', '유통', '산업', '문화', '국제', '정책', '사회', '일반'],
@@ -21,8 +22,9 @@ const labels = {
     reset: '전체 보기', error: '지금은 검색 결과를 가져올 수 없습니다.', retry: '다시 시도', prev: '이전', next: '다음',
   },
   zh: {
-    heading: '韩国新闻板块检索', search: '搜索', placeholder: '用中文、韩文或英文搜索主题',
-    intro: '按主题查找韩国报道中的标签和数值，通过媒体、发布日期和段落编号核对出处。',
+    heading: '韩国新闻要点检索', search: '搜索', placeholder: '主题词、韩语关键词或数字',
+    intro: '每条要点用一句韩语概括，附媒体、发布日期和段号。可用中文、韩语或英语搜索主题。',
+    noLine: '暂无可公开短句。',
     examples: ['保险', '半导体', '利率', '三星电子', '电动汽车'],
     sector: '全部行业', kind: '全部类型',
     sectors: ['保险', '金融', '科技', '健康', '房地产', '交通', '能源', '零售', '工业', '文化', '国际', '政策', '社会', '综合'],
@@ -37,8 +39,9 @@ const labels = {
     reset: '查看全部', error: '暂时无法获取搜索结果。', retry: '重试', prev: '上一页', next: '下一页',
   },
   en: {
-    heading: 'Korean news blocks', search: 'Search', placeholder: 'Search topics in Korean, Chinese or English',
-    intro: 'Find tags and figures from South Korean reporting. Use the publisher, date and paragraph number to check each source.',
+    heading: 'Search Korean news briefs', search: 'Search', placeholder: 'Topic, Korean keyword or number',
+    intro: 'Read each point in Korean with its publisher, date and paragraph number. Search topics in Korean, Chinese or English.',
+    noLine: 'No public summary is available yet.',
     examples: ['Insurance', 'Semiconductors', 'Interest rates', 'Samsung', 'Electric vehicles'],
     sector: 'All sectors', kind: 'All types',
     sectors: ['Insurance', 'Finance', 'Tech', 'Health', 'Property', 'Mobility', 'Energy', 'Retail', 'Industry', 'Culture', 'World', 'Policy', 'Society', 'General'],
@@ -49,7 +52,7 @@ const labels = {
     snapshot: 'Snapshot', grouping: 'Reports are grouped by event automatically. Some matches may be incorrect.',
     loading: 'Searching…', count: n => n + (n === '1' ? ' report' : ' reports'), article: 'Article blocks', event: 'Related reports',
     publishers: n => n + (n === 1 ? ' publisher' : ' publishers'), paragraph: n => '¶ ' + n, more: n => 'Show ' + n + ' more',
-    empty: 'All terms must match the same block. Try fewer labels or clear the filters.',
+    empty: 'All terms must match the same block. Try fewer terms or clear the filters.',
     reset: 'Show all', error: 'Could not load results.', retry: 'Retry', prev: 'Previous', next: 'Next',
   },
 };
@@ -98,12 +101,14 @@ function detail(label, href) {
 
 function blockRow(block) {
   const row = element('div', undefined, 'block');
-  const tags = element('div', undefined, 'tags');
-  tags.lang = 'ko';
-  for (const topic of block.topics) tags.append(topicButton(topic));
-  if (block.value != null) tags.append(element('strong', block.value));
-  row.append(element('span', t.kinds[kinds.indexOf(block.kind)], 'kind'), tags,
+  const line = element('p', block.line, 'block-line');
+  line.lang = 'ko';
+  const meta = element('div', undefined, 'block-meta');
+  meta.append(element('span', t.kinds[kinds.indexOf(block.kind)], 'kind'),
     element('span', t.paragraph(block.paragraph), 'paragraph'));
+  if (block.value) meta.append(element('span', block.value, 'block-value'));
+  for (const topic of block.topics.slice(0, 2)) meta.append(topicButton(topic));
+  row.append(line, meta);
   return row;
 }
 
@@ -113,16 +118,18 @@ function renderArticle(item) {
   source.append(element('h3', item.publisher), element('span', t.sectors[sectors.indexOf(item.sector)]),
     element('time', formatTime(item.published_at)));
   article.append(source);
-  for (const block of item.blocks.slice(0, 3)) article.append(blockRow(block));
-  if (item.blocks.length > 3) {
+  const blocks = item.blocks.filter(block => block.line?.trim());
+  if (!blocks.length) article.append(element('p', t.noLine));
+  for (const block of blocks.slice(0, 3)) article.append(blockRow(block));
+  if (blocks.length > 3) {
     const more = element('details');
-    more.append(element('summary', t.more(item.blocks.length - 3)));
-    for (const block of item.blocks.slice(3)) more.append(blockRow(block));
+    more.append(element('summary', t.more(blocks.length - 3)));
+    for (const block of blocks.slice(3)) more.append(blockRow(block));
     article.append(more);
   }
   const links = element('footer');
   links.append(detail(t.article, item.article_url));
-  if (item.event_url) {
+  if (item.event_url && item.event_publishers > 1) {
     const count = item.event_publishers;
     const suffix = Number.isInteger(count) && count > 0 ? ' · ' + t.publishers(count) : '';
     links.append(detail(t.event + suffix, item.event_url));

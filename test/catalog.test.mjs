@@ -7,9 +7,9 @@ const one = {
   id: '20261215-0000000000000001', publisher: '테스트', event: 'e1111111111',
   sector: 'insurance', published_at: '2026-12-15T10:25+09:00',
   blocks: [
-    { kind: 'num', paragraph: 1, topics: ['보험료', '보험'], value: '2%' },
-    { kind: 'fact', paragraph: 2, topics: ['반도체'] },
-    { kind: 'next', paragraph: 3, topics: ['보험'], value: '이달 말' },
+    { kind: 'num', slot: 'num', line: '보험료는 지난해보다 2% 늘었습니다.', paragraph: 1, topics: ['보험료', '보험'], value: '2%' },
+    { kind: 'fact', slot: 'lead', line: '부산시는 반도체 연구소를 새로 엽니다.', paragraph: 2, topics: ['반도체'] },
+    { kind: 'next', slot: 'next', line: '보험 가입 신청은 이달 말까지 받습니다.', paragraph: 3, topics: ['보험'], value: '이달 말' },
   ],
 };
 const two = { ...one, publisher: 'Sample', id: '20261215-0000000000000002' };
@@ -19,7 +19,7 @@ const service = createService(async () => index);
 const route = createRouter(async () => index);
 const read = path => route(new Request('https://example.com' + path));
 
-test('only a complete vocabulary match in one block qualifies', async () => {
+test('aliases and keywords must match one block', async () => {
   for (const q of ['보험료', '保费', 'Insurance premiums']) {
     const result = await service.search({ q });
     assert.equal(result.total, 2);
@@ -33,8 +33,26 @@ test('only a complete vocabulary match in one block qualifies', async () => {
   assert.equal((await archived.article(one.id)).event_url, null);
 });
 
+test('read the reported point even when no topic is tagged', async () => {
+  const line = '유아교육법 제9조는 학교에 유치원을 병설할 수 있도록 합니다.';
+  const rule = { kind: 'rule', slot: 'rule', paragraph: 2, line, topics: [], value: '제9조' };
+  const data = parseSnapshot({ ...sample, articles: [{ ...one, blocks: [rule] }, { ...two, blocks: [] }] });
+  const desk = createService(async () => data);
+  for (const q of ['제9조', '9', '병설', '幼儿园', 'kindergarten', '幼儿教育法 병설']) {
+    const result = await desk.search({ q });
+    assert.equal(result.total, 1);
+    assert.deepEqual(result.items[0].blocks, [rule]);
+  }
+  assert.equal((await desk.search({ q: '99' })).total, 0);
+  assert.equal((await desk.search()).total, 1);
+  assert.deepEqual((await desk.article(two.id)).blocks, []);
+  const legacy = { kind: 'rule', paragraph: 2, topics: ['중학교'], value: '제9조' };
+  assert.throws(() => parseSnapshot({ ...sample, articles: [{ ...one, blocks: [legacy] }] }));
+});
+
 test('discard the entire input if any raw or unrecognized field is present', () => {
-  for (const extra of [{ text: 'private' }, { quote: 'private' }, { topics: ['private'] }, { value: 'private' }]) {
+  for (const extra of [{ text: 'private' }, { quote: 'private' }, { topics: ['private'] }, { value: 'private' },
+    { line: '제9조' }, { line: '원문은 https://private.test 에 있습니다.' }, { slot: 'rule' }]) {
     const article = { ...one, blocks: [{ ...one.blocks[0], ...extra }] };
     assert.throws(() => parseSnapshot({ ...sample, articles: [article] }));
   }
@@ -71,7 +89,11 @@ test('RSS and citation pages link to structured records', async () => {
   assert.ok(xml.includes('q=insurance&amp;kind=num'));
   assert.ok(xml.includes('/articles/' + one.id));
   assert.ok(!xml.includes('반도체'));
+  assert.ok(xml.includes(one.blocks[0].line));
+  const page = await (await read('/articles/' + one.id)).text();
+  assert.ok(one.blocks.every(b => page.includes(b.line) && page.includes(b.paragraph + '문단')));
   const html = await (await read('/events/' + one.event)).text();
+  assert.equal(html.split(one.blocks[0].line + '</h1>').length, 2);
   assert.ok(html.includes('/articles/' + one.id) && html.includes('/articles/' + two.id));
   assert.match(await (await read('/sitemap.xml')).text(), /<loc>https:/);
 });

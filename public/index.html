@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>한국 뉴스 블록 검색 · Korea News Blocks | NestLinker</title>
-  <meta name="description" content="Search South Korean news evidence by topic, sector and event. 한국 뉴스 블록 검색 · 韩国新闻板块检索. Cite publisher, date and paragraph. MCP, REST API and RSS for AI agents.">
+  <title>한국 뉴스 핵심 문장 검색 · Korea News Blocks | NestLinker</title>
+  <meta name="description" content="Search Korean news briefs by keyword, number or topic. 한국 뉴스 핵심 문장 검색 · 韩国新闻要点检索. Cite publisher, date and paragraph. MCP, REST API and RSS.">
   <link rel="canonical" href="https://korea-news-blocks-mcp.vercel.app/">
   <link rel="alternate" hreflang="ko" href="https://korea-news-blocks-mcp.vercel.app/?lang=ko">
   <link rel="alternate" hreflang="zh" href="https://korea-news-blocks-mcp.vercel.app/?lang=zh">
@@ -26,11 +26,11 @@
   </header>
   <main>
     <section class="intro">
-      <h1 data-label="heading">한국 뉴스 블록 검색</h1>
-      <p data-label="intro">주제별로 보도 내용을 분류한 태그와 수치를 찾고, 매체와 발행일, 문단 번호로 출처를 확인하세요.</p>
+      <h1 data-label="heading">한국 뉴스 핵심 문장 검색</h1>
+      <p data-label="intro">기사의 요점을 한 문장씩 읽고 매체와 발행일, 문단 번호로 출처를 확인하세요. 주제어는 한국어·중국어·영어로 검색할 수 있습니다.</p>
       <form role="search" id="search" action="/">
         <div class="query">
-          <input type="search" name="q" id="q" maxlength="80" placeholder="한국어, 중국어, 영어로 주제 검색" aria-label="검색어">
+          <input type="search" name="q" id="q" maxlength="80" placeholder="주제어, 한국어 키워드 또는 숫자" aria-label="검색어">
           <button type="submit" data-label="search">검색</button>
         </div>
         <div id="examples" class="examples"></div>

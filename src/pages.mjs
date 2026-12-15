@@ -2,29 +2,66 @@ import { origin } from './catalog.mjs';
 
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
-const types = {
-  fact: '사건 · Event', rule: '규정 · Rule', num: '수치 · Figure',
-  back: '배경 · Background', say: '발언 · Statement', next: '계획 · Outlook',
+const slots = {
+  lead: '핵심 사실', num: '수치', party: '발언', other: '다른 시각',
+  rule: '규정', back: '배경', next: '후속',
 };
-const label = a => [...new Set(a.blocks.flatMap(b => b.topics))].slice(0, 6).join(' · ');
+const unavailable = '공개할 수 있는 내용 블록이 없습니다.';
+
+function collect(articles) {
+  const facts = new Map();
+  const missing = [];
+  for (const article of articles) {
+    let hasContent = false;
+    for (const block of article.blocks) {
+      if (!Object.hasOwn(slots, block.slot) || !block.line?.trim()) continue;
+      hasContent = true;
+      // Merge only identical statements. A shared topic or figure is not enough.
+      const line = block.line.trim();
+      if (!facts.has(line)) {
+        facts.set(line, { line, cue: block.cue?.trim(), slot: block.slot, sources: [] });
+      }
+      const fact = facts.get(line);
+      const paragraph = block.paragraph;
+      if (!fact.sources.some(s => s.article.id === article.id && s.paragraph === paragraph)) {
+        fact.sources.push({ article, paragraph });
+      }
+    }
+    if (!hasContent) missing.push(article);
+  }
+  return { facts: [...facts.values()], missing };
+}
+
+function stamp(value) {
+  return value.includes('T') ? value.slice(0, 16).replace('T', ' ') + ' KST' : value;
+}
 
 export function feed(items, asOf, url) {
-  const entries = items.map(a => {
-    const details = a.blocks.map(b =>
-      '§' + b.paragraph + ' ' + types[b.kind] + ' · ' + b.topics.join(' · ') + (b.value ? ' · ' + b.value : ''));
+  const entries = items.map(article => {
+    const { facts } = collect([article]);
+    const first = facts[0];
+    const heading = first?.cue || first?.line || '기사 출처';
+    const lines = facts.map(fact => {
+      const refs = fact.sources.map(s => s.paragraph + '문단').join(', ');
+      const label = slots[fact.slot] + ' · ' + refs;
+      return heading === fact.line ? label : label + ' — ' + fact.line;
+    });
+    const description = [stamp(article.published_at), ...(lines.length ? lines : [unavailable])];
+    const link = escape(article.article_url);
     return `<item>
-      <title>${escape(a.publisher + ' — ' + label(a))}</title>
-      <link>${a.article_url}</link><guid isPermaLink="true">${a.article_url}</guid>
-      ${a.published_at.includes('T') ? '<pubDate>' + new Date(a.published_at).toUTCString() + '</pubDate>' : ''}
-      <category>${a.sector}</category>
-      <description>${escape(a.published_at + ' | ' + details.join(' | '))}</description>
+      <title>${escape(article.publisher + ' — ' + heading)}</title>
+      <link>${link}</link><guid isPermaLink="true">${link}</guid>
+      ${article.published_at.includes('T') ? '<pubDate>' + new Date(article.published_at).toUTCString() + '</pubDate>' : ''}
+      <category>${escape(article.sector)}</category>
+      <description>${escape(description.join(' | '))}</description>
     </item>`;
   });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
-<title>Nestlinker · Korean news blocks</title><link>${origin}/</link>
+<title>NestLinker · 한국 뉴스 블록</title><link>${origin}/</link>
 <atom:link href="${escape(origin + url.pathname + url.search)}" rel="self" type="application/rss+xml"/>
-<description>South Korean reporting indexed by topic, publisher and paragraph. Figures are extracted markers.</description>
+<description>한국 보도의 주요 내용을 매체, 발행일, 문단 번호와 함께 제공합니다.</description>
+<language>ko</language>
 <lastBuildDate>${new Date(asOf).toUTCString()}</lastBuildDate>
 ${entries.join('\n')}
 </channel></rss>`;
@@ -39,36 +76,69 @@ export function sitemap(index) {
     if (urls.length >= 1204) break;
   }
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-    urls.map(path => '<url><loc>' + origin + path + '</loc></url>').join('\n') + '</urlset>';
+    urls.map(path => '<url><loc>' + escape(origin + path) + '</loc></url>').join('\n') + '</urlset>';
+}
+
+function source(article, paragraph) {
+  const link = '/articles/' + encodeURIComponent(article.id);
+  return `<li><a href="${link}">${escape(article.publisher)}</a>
+    <time datetime="${escape(article.published_at)}">${escape(stamp(article.published_at))}</time>
+    ${paragraph ? '<span>' + escape(paragraph) + '문단</span>' : ''}</li>`;
 }
 
 export function detail(result, isEvent) {
-  const items = isEvent ? result.items : [result];
-  const title = isEvent ? result.publishers + '개 매체 · ' + label(items[0]) : result.publisher + ' · ' + label(result);
-  const path = isEvent ? '/events/' + result.event : '/articles/' + result.id;
-  const rows = items.map(a => `<article>
-    <header><a href="${a.article_url}">${escape(a.publisher)}</a> <time>${a.published_at}</time></header>
-    <ol>${a.blocks.map(b => `<li><small>§${b.paragraph} &nbsp; ${types[b.kind]}</small>
-       <div>${b.topics.map(t => '<a href="/?q=' + encodeURIComponent(t) + '">' + escape(t) + '</a>').join(' · ')}
-       ${b.value ? '<b>' + escape(b.value) + '</b>' : ''}</div></li>`).join('')}</ol>
-    ${!isEvent && a.event_url ? '<a href="' + a.event_url + '">관련 보도 · Related coverage (' + a.event_publishers + ')</a>' : ''}
-  </article>`).join('');
-  return `<!doctype html><html lang="ko"><head><meta charset="UTF-8">
+  const { facts, missing } = collect(isEvent ? result.items : [result]);
+  const context = isEvent ? escape(result.publishers) + '개 매체 · 자동으로 묶은 보도' : escape(result.publisher);
+  const heading = facts[0]?.cue || facts[0]?.line || '기사 출처';
+  const path = isEvent ? '/events/' + encodeURIComponent(result.event) : '/articles/' + encodeURIComponent(result.id);
+  const date = isEvent ? '' : `<time datetime="${escape(result.published_at)}">${escape(stamp(result.published_at))}</time>`;
+  const rows = facts.map(({ slot, line, sources }, i) => {
+    const paragraphs = isEvent ? '' : ' · ' + sources.map(s => escape(s.paragraph) + '문단').join(', ');
+    const refs = isEvent ? '<ul>' + sources.map(s => source(s.article, s.paragraph)).join('') + '</ul>' : '';
+    const content = i === 0 ? `<h1>${escape(line)}</h1>` : `<p>${escape(line)}</p>`;
+    return `<section><strong>${slots[slot]}${paragraphs}</strong>${content}${refs}</section>`;
+  }).join('');
+  const related = !isEvent && result.event_url && result.event_publishers > 1
+    ? `<footer><a href="/events/${encodeURIComponent(result.event)}">관련 보도 · ${escape(result.event_publishers)}개 매체</a></footer>`
+    : '';
+  const older = missing.length && isEvent ? '<ul>' + missing.map(item => source(item)).join('') + '</ul>' : '';
+
+  return `<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>${escape(title)} | Nestlinker News Blocks</title>
+  <title>${escape(heading)} · ${context} | NestLinker</title>
   <link rel="canonical" href="${origin + path}">
   <link rel="alternate" type="application/json" href="${origin}/api${path}">
   <link rel="alternate" type="application/rss+xml" href="${origin}/rss.xml">
   <style>
-    body{font:17px/1.55 system-ui,sans-serif;background:#fbfaf6;color:#15253c;margin:4vh auto;padding:0 5%;max-width:760px}
-    nav,header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5em}
-    nav{padding-bottom:1em;border-bottom:2px solid}h1{font-size:clamp(23px,4vw,36px);letter-spacing:-.03em;word-break:keep-all}
-    a{color:#124cb8;text-underline-offset:4px}b{margin-left:.6em}ol{padding:0;list-style:none}
-    article{margin:1.5em 0;border-top:1px solid #9eabb8;padding-top:1em}
-    li{border-bottom:1px solid #dde1e5;padding:10px 0}small,time,p{color:#506079}p,time{font-size:15px}header{font-weight:600}
-  </style></head><body><nav><a href="/">Nestlinker / 한국 뉴스 블록</a><a href="/api${path}">JSON</a></nav>
-  <main><h1>${escape(title)}</h1>
-  <p>§는 기사 문단 번호입니다. 주제와 수치는 해당 문단에서 추출한 단서이며 관련 보도는 자동으로 묶었습니다.</p>
-  <p lang="en">Cite the publisher, date, article link and paragraph (§). Topic tags and figures are search clues. Event groups are automatic.</p>
-  ${rows}</main></body></html>`;
+    body { margin: auto; max-width: 760px; padding: 0 clamp(20px, 5vw, 48px) 64px;
+      background: #faf9f4; color: #12253e; font: 17px/1.65 system-ui, sans-serif;
+      word-break: keep-all; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+    a { color: #164fdb; text-decoration: none; }
+    a:hover { text-decoration: underline; text-underline-offset: 4px; }
+    nav, header, li { display: flex; gap: 4px 16px; align-items: baseline; flex-wrap: wrap; }
+    nav, header { justify-content: space-between; }
+    nav { padding: 22px 0; border-bottom: 3px double; font-weight: 600; }
+    nav b { font: bold 1.5rem Georgia, serif; color: #12253e; letter-spacing: -.04em; }
+    header { margin: 38px 0 8px; font-weight: 650; }
+    time, li, strong { font-size: .94rem; }
+    time, li { color: #536274; font-weight: 400; }
+    section, footer { border-top: 1px solid #ccd1d2; padding: 22px 0; }
+    strong { color: #164fdb; }
+    h1, p { margin: 6px 0 0; letter-spacing: -.025em; text-wrap: pretty; }
+    h1 { font-size: clamp(1.4rem, 3.5vw, 1.95rem); line-height: 1.45; }
+    p { font-size: 1.15rem; }
+    ul { margin: 14px 0 0; padding: 0; list-style: none; }
+    li { padding: 4px 0; }
+    li a { font-weight: 600; }
+    footer { font-weight: 600; }
+  </style></head><body>
+  <nav><a href="/"><b>NestLinker</b> 뉴스 검색</a><a href="/api${path}">JSON</a></nav>
+  <main>
+    <header>${context}${date}</header>
+    ${rows}
+    ${missing.length ? '<section>' + (facts.length ? '<p>' + unavailable + '</p>' : '<h1>' + unavailable + '</h1>') + older + '</section>' : ''}
+    ${related}
+  </main>
+</body></html>`;
 }
