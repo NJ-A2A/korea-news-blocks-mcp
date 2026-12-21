@@ -1,13 +1,14 @@
 import vocabulary from './topics.json' with { type: 'json' };
 import { z } from 'zod';
 
-export const origin = 'https://korea-news-blocks-mcp.vercel.app';
+export const origin = 'https://blocks.newslinker.co.kr';
 export const kinds = ['fact', 'num', 'rule', 'say', 'back', 'next'];
 export const sectors = [
   'insurance', 'finance', 'tech', 'health', 'property', 'mobility', 'energy',
   'retail', 'industry', 'culture', 'world', 'policy', 'society', 'general',
 ];
 export const articleId = /^\d{8}-[a-f0-9]{16}$/;
+export const blockId = /^\d{8}-[a-f0-9]{16}-[a-f0-9]{8}$/;
 export const eventId = /^e[a-f0-9]{10}$/;
 
 const numeric = /^(?:\d[\d,.]*\s?[~∼～]\s?)?\d[\d,.]*(?:\s?(?:조|억|만|천)\s?\d[\d,.]*)*\s?(?:조|억|만|천)?\s?(?:%p|%|％|퍼센트|포인트|원|명|건|배|달러|곳|개사|톤|가구|억|조|만)$/;

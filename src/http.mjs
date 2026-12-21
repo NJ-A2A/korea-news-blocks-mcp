@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { createService, articleId, eventId, kinds, sectors, origin } from './catalog.mjs';
+import { createService, articleId, blockId, eventId, kinds, sectors, origin } from './catalog.mjs';
 import { createHandler } from './mcp.mjs';
 import { browse, detail, feed, sitemap } from './pages.mjs';
 import { pulse } from './pulse.mjs';
@@ -9,6 +9,8 @@ const limit = z.string().regex(/^(?:[1-9]|1\d|20)$/).transform(Number).optional(
 const topicQuery = z.strictObject({ q: query, limit });
 const searchQuery = z.strictObject({
   q: query, limit,
+  match: z.enum(['block', 'article']).optional(),
+  view: z.enum(['matches', 'article']).optional(),
   offset: z.string().regex(/^(?:0|[1-9]\d{0,4})$/).transform(Number).pipe(z.number().max(50000)).optional(),
   sector: z.enum(sectors).optional(),
   kind: z.enum(kinds).optional(),
@@ -28,13 +30,14 @@ function error(status, message) {
   });
 }
 
-export function createRouter(load) {
-  const service = createService(load);
+export function createRouter(load, service = createService(load)) {
   const mcp = createHandler(service);
   return async function route(request) {
     const url = new URL(request.url);
     const path = url.pathname;
     try {
+      // The public client must never relay a request back to itself.
+      if (!load && url.origin === origin) return error(503, 'Client deployment only.');
       if (path === '/mcp') {
         const source = request.headers.get('origin');
         if (source && source !== origin && source !== 'http://127.0.0.1:4390') {
@@ -60,12 +63,24 @@ export function createRouter(load) {
       }
       if (path === '/api/pulse') {
         if (url.search) return error(400, 'This route has no filters.');
-        return reply(pulse(await load()));
+        return reply(load ? pulse(await load()) : await service.pulse());
+      }
+      if (!load && !url.search && (path === '/news' || path === '/sitemap.xml')) {
+        return Response.redirect(origin + path, 302);
       }
       if (path === '/sitemap.xml' && !url.search) return reply(sitemap(await load()), 'application/xml');
       if (path === '/news' && !url.search) {
         headers['Content-Security-Policy'] = "default-src 'none'; style-src 'self'; frame-ancestors 'none'; base-uri 'none'";
         return reply(browse(await load()), 'text/html');
+      }
+      if (!load && !url.search) {
+        const block = path.match(/^\/(api\/)?blocks\/([^/]+)$/);
+        if (block) {
+          if (!blockId.test(block[2])) return error(400, 'Invalid ID.');
+          if (!block[1]) return Response.redirect(origin + path, 302);
+          const result = await service.block(block[2]);
+          return result ? reply(result) : error(404, 'No block found.');
+        }
       }
       const match = path.match(/^\/(api\/)?(articles|events)\/([^/]+)$/);
       if (!match) return error(404, 'Path not found.');

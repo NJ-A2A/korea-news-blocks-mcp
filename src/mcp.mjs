@@ -1,5 +1,6 @@
 import { createMcpHandler, McpServer } from '@modelcontextprotocol/server';
 import { z } from 'zod';
+import { blockId } from './catalog.mjs';
 
 const readOnly = {
   readOnlyHint: true,
@@ -12,10 +13,12 @@ const sectors = [
   'retail', 'industry', 'culture', 'world', 'policy', 'society', 'general',
 ];
 const query = z.string().trim().min(1).max(80).optional()
-  .describe('Korean keyword or name, number, or topic alias in Korean, Chinese or English. All terms must match the same block.');
+  .describe('Korean keyword or name, number, or topic alias in Korean, Chinese or English. Terms match the same block by default.');
 const limit = z.number().int().min(1).max(20).optional();
 const filters = z.strictObject({
   q: query,
+  match: z.enum(['block', 'article']).optional().describe('Require all terms within one block (default) or the same report.'),
+  view: z.enum(['matches', 'article']).optional().describe('Return matching blocks (default) or the full public brief.'),
   sector: z.enum(sectors).optional(),
   kind: z.enum(['fact', 'num', 'say', 'rule', 'back', 'next']).optional(),
   from: z.iso.date().optional().describe('First publication date inclusive, YYYY-MM-DD in Korea (KST).'),
@@ -59,9 +62,14 @@ export function createServer(service) {
     (args) => service.search(args));
 
   register(server, 'get_article_blocks',
-    'Read up to four blocks from a report using its article ID. The slot identifies the role of each point. An optional cue helps skim it. ' + citation,
+    'Read approved blocks from a report using its article ID. The slot identifies the role of each point. An optional cue helps skim it. ' + citation,
     z.strictObject({ id: z.string().regex(/^[0-9]{8}-[a-f0-9]{16}$/) }),
     ({ id }) => service.article(id));
+
+  if (service.block) register(server, 'get_news_block',
+    'Read a single point by blocks[].id. Cite the returned block_url. ' + citation,
+    z.strictObject({ id: z.string().regex(blockId) }),
+    ({ id }) => service.block(id));
 
   register(server, 'get_news_event',
     'Find related reports grouped under an event ID from search results. Cite each report separately. ' + citation,

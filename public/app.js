@@ -88,7 +88,7 @@ function topicButton(topic) {
 
 function detail(label, href) {
   const url = new URL(href, location.origin);
-  if (url.origin !== location.origin && url.origin !== 'https://korea-news-blocks-mcp.vercel.app') {
+  if (url.origin !== location.origin && url.origin !== 'https://blocks.newslinker.co.kr') {
     return element('span', label);
   }
   const link = element('a', label);

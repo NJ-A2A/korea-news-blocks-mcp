@@ -18,17 +18,18 @@ async function connect(t, service, mode = 'legacy') {
   await client.connect(transport);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map((tool) => tool.name).sort(), [
-    'get_article_blocks', 'get_news_event', 'list_topics', 'search_korea_news_blocks',
+    'get_article_blocks', ...(service.block ? ['get_news_block'] : []), 'get_news_event', 'list_topics', 'search_korea_news_blocks',
   ]);
   assert.ok(tools.every((tool) => tool.annotations.readOnlyHint === true));
   return (name, args) => client.callTool({ name, arguments: args });
 }
 
 for (const mode of ['legacy', { pin: '2026-07-28' }]) {
-  test(`MCP handles all four read-only tools via ${mode.pin || mode} HTTP`, async (t) => {
+  test(`MCP handles all five read-only tools via ${mode.pin || mode} HTTP`, async (t) => {
     const call = await connect(t, {
       search: async (args) => ({ filters: args }),
       article: async (id) => ({ article_id: id }),
+      block: async (id) => ({ id }),
       event: async (id) => ({ event_id: id }),
       topics: async (args) => ({ topics: [args.q] }),
     }, mode);
@@ -38,6 +39,7 @@ for (const mode of ['legacy', { pin: '2026-07-28' }]) {
     };
     for (const [name, args, expected] of [
       ['search_korea_news_blocks', filters, { filters }],
+      ['get_news_block', { id: articleId + '-01234567' }, { id: articleId + '-01234567' }],
       ['get_article_blocks', { id: articleId }, { article_id: articleId }],
       ['get_news_event', { id: eventId }, { event_id: eventId }],
       ['list_topics', { q: '保险', limit: 1 }, { topics: ['保险'] }],
