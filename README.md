@@ -1,4 +1,4 @@
-# Korea News Blocks MCP · Nestlinker
+# NewsLinker Blocks · Korean news MCP
 
 Search South Korean reporting by **Korean keyword, number, or topic in Korean, Chinese or English**. Read a short Korean paraphrase of each point, cite its publisher and paragraph, and compare coverage across outlets.
 
@@ -14,7 +14,9 @@ The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly 
 
 ## Connect an AI agent
 
-Use this public Streamable HTTP MCP endpoint without a key.
+The hosted MCP server uses Streamable HTTP. Its 15 research tools require no account. They cover reviewed fact cards, source documents, industry briefs, timelines and reporting comparisons. A separate tool, `add_blocks_to_newsroom`, can add selected evidence to a reporter’s outline. It requires an explicit request and a connection code from the newsroom. Never include that code in a public query or a repository.
+
+For headline search and ranking with six read-only tools, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp). For evidence and paragraph citations, connect to this server.
 
 ```text
 https://blocks.newslinker.co.kr/mcp
@@ -32,6 +34,19 @@ codex mcp add korea-news-blocks --url https://blocks.newslinker.co.kr/mcp
 | `get_article_blocks` | `{"id":"20261215-953b2659a13f80dd"}` | Read approved points from the same report |
 | `get_news_block` | `{"id":"<blocks[].id from search>"}` | Read one point and its citation link |
 | `get_news_event` | `{"id":"<event from search>"}` | Compare recent coverage assigned to the same event |
+
+### Install the remote connector
+
+```sh
+gemini extensions install https://github.com/NJ-A2A/korea-news-blocks-mcp
+qwen extensions install https://github.com/NJ-A2A/korea-news-blocks-mcp
+```
+
+Use the command for your client. The remote connector uses the hosted service. A local stdio installation has a smaller tool set.
+
+Try `get_insurance_brief` with `{"path":"/insurance/policy/silson24"}`. Compare the dates with the [public timeline](https://blocks.newslinker.co.kr/insurance/policy/silson24). For current evidence use `search_fact_cards` and follow the returned links. Distinguish the date of publication from the date a rule takes effect.
+
+[Publisher](https://newslinker.co.kr/about?lang=ko) · [Support](https://newslinker.co.kr/policies/contact?lang=ko) · [Privacy](https://newslinker.co.kr/privacy?lang=ko) · [Terms](https://newslinker.co.kr/policies/terms?lang=ko)
 
 ### Read and cite a block
 

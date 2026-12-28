@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "newslinker-blocks",
+  "version": "1.5.0",
+  "description": "Search Korean news, check reported figures and trace claims to dated source paragraphs.",
+  "author": {
+    "name": "NJ LEE",
+    "url": "https://newslinker.co.kr"
+  },
+  "homepage": "https://blocks.newslinker.co.kr",
+  "keywords": [
+    "Korean news",
+    "fact cards",
+    "source citations",
+    "insurance",
+    "reporting"
+  ],
+  "repository": "https://github.com/NJ-A2A/korea-news-blocks-mcp"
+}
