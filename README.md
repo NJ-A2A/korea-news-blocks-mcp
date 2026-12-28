@@ -14,6 +14,8 @@ The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly 
 
 ## Connect an AI agent
 
+[Tool reference and examples](TOOLS.md) covers all 16 hosted tools, their inputs, evidence limits and the permissions needed to add selected blocks to an outline.
+
 The hosted MCP server uses Streamable HTTP. Its 15 research tools require no account. They cover reviewed fact cards, source documents, industry briefs, timelines and reporting comparisons. A separate tool, `add_blocks_to_newsroom`, can add selected evidence to a reporter’s outline. It requires an explicit request and a connection code from the newsroom. Never include that code in a public query or a repository.
 
 For headline search and ranking with six read-only tools, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp). For evidence and paragraph citations, connect to this server.
