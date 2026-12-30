@@ -14,9 +14,17 @@ Add **newslinker-blocks** as a remote server. Choose **Streamable HTTP** and **n
 https://blocks.newslinker.co.kr/mcp
 ```
 
-- [Claude](https://claude.ai/customize/connectors) · Add a custom connector.
-- [Perplexity](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) · Plugins → Add custom → Add MCP connector.
-- [Genspark](https://www.genspark.ai/helpcenter/connectors-and-integrations) and [Manus](https://help.manus.im/en/articles/12231777-how-can-i-use-manus-connectors) · Use a custom MCP connector if your workspace allows it.
+## Claude · Genspark · Perplexity
+
+- [Claude 공식 디렉터리에서 NewsLinker Blocks 열기](https://claude.ai/directory/newslinker-blocks). 같은 주소로 이미 연결했다면 기존 연결을 사용하세요.
+- [젠스파크](https://www.genspark.ai/helpcenter/connectors-and-integrations)에서 입력창의 **+ → 커넥터 → 추가 → Community & Custom → Add new MCP server**를 선택하세요. 이름에 **NewsLinker Blocks**, URL에 위 주소를 입력하고 Streamable HTTP를 선택합니다. 요청 헤더를 비워 둔 채 추가한 뒤 Connected에서 도구 6개를 확인하세요.
+- [Perplexity 플러그인](https://www.perplexity.ai/plugins)에서 **사용자 지정 항목 추가 → 플러그인 또는 스킬 업로드**로 [NewsLinker Korea ZIP](https://raw.githubusercontent.com/NJ-A2A/newslinker-newsroom-mcp/main/downloads/newslinker-korea.zip)을 그대로 올리세요. 이 파일 하나로 Newsroom과 Blocks가 함께 설치됩니다. 각 커넥터에서 읽기 전용 도구 11개와 6개를 확인하세요. 두 서버가 이미 연결돼 있으면 다시 설치할 필요가 없습니다.
+
+The [Perplexity plugin](https://raw.githubusercontent.com/NJ-A2A/newslinker-newsroom-mcp/main/downloads/newslinker-korea.zip) combines both public servers and one Korean news research skill. Review the three files inside before installing. It has no executable scripts, credentials or hooks. Use **Plugins → Add custom → Upload plugin or skill**. For a single server, use [Add MCP connector](https://www.perplexity.ai/help-center/en/articles/13915507-adding-custom-remote-connectors) if available, or import [this repository](https://github.com/NJ-A2A/korea-news-blocks-mcp) from GitHub.
+
+## Other apps
+
+- [Manus](https://help.manus.im/en/articles/12231777-how-can-i-use-manus-connectors) · Use a custom MCP connector if your workspace allows it.
 - [웍스AI](https://docs.wrks.ai/admin-help/integrations/internal-systems)와 [QueryPie AIP](https://aip-docs.app.querypie.com/ko/user-guide/special-features/custom-mcp)에서는 관리자가 허용한 범위에서 위 주소로 연결하세요.
 
 ## Command line
