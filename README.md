@@ -14,28 +14,24 @@ The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly 
 
 ## Connect an AI agent
 
-[Tool reference and examples](TOOLS.md) covers all 16 hosted tools, their inputs, evidence limits and the permissions needed to add selected blocks to an outline.
+한국 기사에 나온 수치와 발언을 검토한 근거 카드에서 찾아 원문과 해당 문단까지 확인하는 읽기 전용 MCP 서버입니다.
 
-The hosted MCP server uses Streamable HTTP. Its 15 research tools require no account. They cover reviewed fact cards, source documents, industry briefs, timelines and reporting comparisons. A separate tool, `add_blocks_to_newsroom`, can add selected evidence to a reporter’s outline. It requires an explicit request and a connection code from the newsroom. Never include that code in a public query or a repository.
+[한국어 연결 안내](https://newslinker.co.kr/connect?lang=ko) · [Install in your AI app](CONNECT.md) · [Tools and permissions](TOOLS.md)
 
-For headline search and ranking with six read-only tools, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp). For evidence and paragraph citations, connect to this server.
+The default remote connector offers six read-only tools over Streamable HTTP. No account or pairing code is needed. For search across headlines, coverage analysis and interview preparation, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp).
 
 ```text
 https://blocks.newslinker.co.kr/mcp
 ```
 
-```sh
-codex mcp add korea-news-blocks --url https://blocks.newslinker.co.kr/mcp
-```
-
-| Tool | Example input | Use |
+| Tool | Input | Result |
 | --- | --- | --- |
-| `list_topics` | `{"q":"premium"}` | Find Korean labels and multilingual aliases |
-| `search_korea_news_blocks` | `{"q":"保险","kind":"num","limit":5}` | Read statements about insurance figures |
-| `search_korea_news_blocks` | `{"q":"유아교육법","kind":"rule"}` | Search by a Korean law name in the paraphrase |
-| `get_article_blocks` | `{"id":"20261215-953b2659a13f80dd"}` | Read approved points from the same report |
-| `get_news_block` | `{"id":"<blocks[].id from search>"}` | Read one point and its citation link |
-| `get_news_event` | `{"id":"<event from search>"}` | Compare recent coverage assigned to the same event |
+| `search_fact_cards` | Try `{"q":"반도체","limit":3}`. Optional `from` and `to` select card editions in Seoul time. | Reviewed claims with source links. Follow `next` even across empty editions. |
+| `get_news_block` | Pass a card or block `id` from a result. | The identified record and its source. Do not substitute another card if unavailable. |
+| `get_article_blocks` | Pass a Blocks report `id`. | Evidence linked to that report. Legacy excerpts carry their original review status. |
+| `get_news_event` | Pass a Blocks event `id`, optionally `day`. | Grouped sources, cards and completeness information. Newsroom may group stories differently. |
+| `search_product_evidence` | Try `{"query":"두부"}`. | Source records for tofu, snacks or ice cream. Retain the measurement period and metric. |
+| `get_primary_source` | Use an exact `source_id` from the product evidence. | Public source details and the available reviewed excerpt. |
 
 ### Install the remote connector
 
@@ -46,7 +42,7 @@ qwen extensions install https://github.com/NJ-A2A/korea-news-blocks-mcp
 
 Use the command for your client. The remote connector uses the hosted service. A local stdio installation has a smaller tool set.
 
-Try `get_insurance_brief` with `{"path":"/insurance/policy/silson24"}`. Compare the dates with the [public timeline](https://blocks.newslinker.co.kr/insurance/policy/silson24). For current evidence use `search_fact_cards` and follow the returned links. Distinguish the date of publication from the date a rule takes effect.
+Try asking “반도체 관련 근거 카드 한 건을 골라 발언 주체, 출처, 보도 시각, 문단 번호와 원문 링크를 보여 주세요.”
 
 [Publisher](https://newslinker.co.kr/about?lang=ko) · [Support](https://newslinker.co.kr/policies/contact?lang=ko) · [Privacy](https://newslinker.co.kr/privacy?lang=ko) · [Terms](https://newslinker.co.kr/policies/terms?lang=ko)
 

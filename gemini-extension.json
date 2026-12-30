@@ -1,7 +1,7 @@
 {
   "name": "newslinker-blocks",
-  "version": "1.5.0",
-  "description": "Search Korean news, check reported figures and trace claims to dated source paragraphs.",
+  "version": "2.0.0",
+  "description": "Find reviewed Korean news cards and trace figures and claims to source paragraphs.",
   "mcpServers": {
     "newslinker-blocks": {
       "httpUrl": "https://blocks.newslinker.co.kr/mcp"

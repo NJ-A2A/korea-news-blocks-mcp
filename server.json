@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.NJ-A2A/korea-news-blocks-mcp",
   "title": "NewsLinker Blocks",
-  "version": "1.5.0",
-  "description": "Search Korean news, check reported figures and trace claims to dated source paragraphs.",
+  "version": "2.0.0",
+  "description": "Find reviewed Korean news cards and trace figures and claims to source paragraphs.",
   "websiteUrl": "https://blocks.newslinker.co.kr",
   "icons": [
     {
