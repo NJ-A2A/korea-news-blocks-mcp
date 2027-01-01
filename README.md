@@ -27,6 +27,10 @@ https://blocks.newslinker.co.kr/mcp
 
 每篇报道的要点以可独立阅读的韩语短句呈现。可用中韩英主题词、韩语关键词或数字检索，即使新出现的机构名、法规名还没有对应标签，也能搜到提炼句里的提及。引用时请附媒体、日期、段号和该篇报道的板块链接。公开接口提供改述和出处，部分报道附媒体原文链接。
 
+**Optional personal access** · [Create a Blocks key](https://newslinker.co.kr/mcp-access?lang=ko) · [中文说明](https://newslinker.co.kr/mcp-access?lang=zh)
+
+You can still connect anonymously. For account-level usage records, select **Blocks** and your client when creating a key. Use the client's secure header settings to send `Authorization: Bearer <personal-key>` to the Blocks endpoint. Never paste a key into a prompt, URL or repository. [How usage is recorded](https://newslinker.co.kr/privacy?lang=ko)
+
 ## Browse and cite
 
 The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly to public reports and their cited paragraphs. Its HTML is readable without JavaScript. See the [sitemap](https://blocks.newslinker.co.kr/sitemap.xml) for recent article and event pages.
