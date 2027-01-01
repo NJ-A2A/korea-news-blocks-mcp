@@ -1,8 +1,27 @@
-# NewsLinker Blocks · Korean news MCP
+# NewsLinker Blocks · Korean news MCP with paragraph citations
 
-Search South Korean reporting by **Korean keyword, number, or topic in Korean, Chinese or English**. Read a short Korean paraphrase of each point, cite its publisher and paragraph, and compare coverage across outlets.
+[**Compare two reports in your browser →**](https://blocks.newslinker.co.kr/events/ec343bac6da?utm_source=github_blocks&utm_medium=readme&utm_campaign=chip_output) · [Connect your AI app](CONNECT.md) · [한국어로 검색](https://blocks.newslinker.co.kr/?lang=ko&utm_source=github_blocks&utm_medium=readme&utm_campaign=search) · [中文检索](https://blocks.newslinker.co.kr/?lang=zh&utm_source=github_blocks&utm_medium=readme&utm_campaign=search)
 
-[Search Korean news](https://blocks.newslinker.co.kr/?lang=en) · [한국 뉴스 검색](https://blocks.newslinker.co.kr/?lang=ko) · [韩国新闻检索](https://blocks.newslinker.co.kr/?lang=zh) · [Agent guide](https://blocks.newslinker.co.kr/llms.txt) · [OpenAPI](https://blocks.newslinker.co.kr/openapi.json) · [RSS](https://blocks.newslinker.co.kr/rss.xml)
+**Did Korean chip production fall or rise?** Two reports on December 30, 2026 used different comparison periods. Open either card to check the source, publication time and paragraph.
+
+| Source | What the report says | Comparison |
+| --- | --- | --- |
+| [충남일보 · ¶19](https://blocks.newslinker.co.kr/blocks/ec343bac6da-f9acc7d7?utm_source=github_blocks&utm_medium=readme&utm_campaign=chip_output) | Production fell 1.9%. | Previous month |
+| [SBS 뉴스 · ¶11](https://blocks.newslinker.co.kr/blocks/ec343bac6da-2078d377?utm_source=github_blocks&utm_medium=readme&utm_campaign=chip_output) | A ministry official estimated growth of 20–30%. | Same month a year earlier |
+
+**반도체 생산이 줄었을까, 늘었을까?** 두 보도의 비교 기준과 발언 주체를 원문 문단에서 확인해 보세요.
+
+**韩国半导体产量到底涨了还是跌了？** 点开两张卡，核对比较月份和发言人。第二个数字是官员的估计。
+
+**Try it in an MCP client** · Streamable HTTP · Read-only · [Setup guide](CONNECT.md)
+
+```text
+https://blocks.newslinker.co.kr/mcp
+```
+
+> Use `get_news_block` on `ec343bac6da-f9acc7d7` and `ec343bac6da-2078d377`. Explain which comparison each report made, who gave the estimate, and link to each source paragraph. Flag any evidence you cannot retrieve.
+
+[Search Korean news](https://blocks.newslinker.co.kr/?lang=en&utm_source=github_blocks&utm_medium=readme&utm_campaign=search) · [Agent guide](https://blocks.newslinker.co.kr/llms.txt) · [OpenAPI](https://blocks.newslinker.co.kr/openapi.json) · [RSS](https://blocks.newslinker.co.kr/rss.xml)
 
 보험·금융·반도체·의료 등 14개 분야의 한국 뉴스를 검색할 수 있습니다. 기사별 주요 내용을 뽑아 각각 독립된 한국어 문장으로 정리합니다. 주제 목록에 없는 기관명이나 법령명, 숫자도 검색할 수 있습니다. 기사별 링크와 매체명, 발행일, 문단 번호를 인용하고 같은 사건을 다룬 다른 매체의 보도와 비교해 보세요.
 
@@ -12,17 +31,13 @@ Search South Korean reporting by **Korean keyword, number, or topic in Korean, C
 
 The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly to public reports and their cited paragraphs. Its HTML is readable without JavaScript. See the [sitemap](https://blocks.newslinker.co.kr/sitemap.xml) for recent article and event pages.
 
-## Connect an AI agent
+## Tools and permissions
 
 한국 기사에 나온 수치와 발언을 검토한 근거 카드에서 찾아 원문과 해당 문단까지 확인하는 읽기 전용 MCP 서버입니다.
 
 [한국어 연결 안내](https://newslinker.co.kr/connect?lang=ko) · [Install in your AI app](CONNECT.md) · [Tools and permissions](TOOLS.md)
 
-The default remote connector offers six read-only tools over Streamable HTTP. No account or pairing code is needed. For search across headlines, coverage analysis and interview preparation, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp).
-
-```text
-https://blocks.newslinker.co.kr/mcp
-```
+The default remote connector offers six read-only tools over Streamable HTTP. For search across headlines, coverage analysis and interview preparation, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp).
 
 | Tool | Input | Result |
 | --- | --- | --- |
