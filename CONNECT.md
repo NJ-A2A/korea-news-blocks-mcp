@@ -1,5 +1,17 @@
 # NewsLinker Blocks · AI 앱에 연결하기
 
+## Optional sign-in for ChatGPT and Claude
+
+Add a custom remote MCP connector with this URL if you want usage credited to your NewsLinker account.
+
+```text
+https://blocks.newslinker.co.kr/mcp/oauth
+```
+
+Sign in to NewsLinker and approve the read-only connection. Your client can renew access automatically. The connection expires after 90 days without renewal. You can [review or revoke your connection](https://newslinker.co.kr/mcp-auth/connections?lang=ko) at any time.
+
+The anonymous addresses in this guide are still available.
+
 한국 기사에 나온 수치와 발언을 검토한 근거 카드에서 찾아 원문과 해당 문단까지 확인하는 읽기 전용 MCP 서버입니다.
 
 공개 검색어만 입력하세요. 개인 정보나 미공개 자료를 보내지 마세요. 각 AI 앱의 요금제와 사용 권한에 따라 추가 메뉴가 달라질 수 있습니다.
