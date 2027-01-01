@@ -31,6 +31,8 @@ https://blocks.newslinker.co.kr/mcp
 
 You can still connect anonymously. For account-level usage records, select **Blocks** and your client when creating a key. Use the client's secure header settings to send `Authorization: Bearer <personal-key>` to the Blocks endpoint. Never paste a key into a prompt, URL or repository. [How usage is recorded](https://newslinker.co.kr/privacy?lang=ko)
 
+[**Download the dual MCP bundle for Perplexity →**](https://github.com/NJ-A2A/korea-news-blocks-mcp/releases/download/bundle-2027.01.01/newslinker-korea.zip) · [Release notes](https://github.com/NJ-A2A/korea-news-blocks-mcp/releases/tag/bundle-2027.01.01)
+
 ## Browse and cite
 
 The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly to public reports and their cited paragraphs. Its HTML is readable without JavaScript. See the [sitemap](https://blocks.newslinker.co.kr/sitemap.xml) for recent article and event pages.
