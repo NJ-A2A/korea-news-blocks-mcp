@@ -1,6 +1,6 @@
 # NewsLinker Blocks · Korean news MCP with paragraph citations
 
-[**Compare two reports in your browser →**](https://blocks.newslinker.co.kr/events/ec343bac6da?utm_source=github_blocks&utm_medium=readme&utm_campaign=chip_output) · [Connect your AI app](CONNECT.md) · [한국어로 검색](https://blocks.newslinker.co.kr/?lang=ko&utm_source=github_blocks&utm_medium=readme&utm_campaign=search) · [中文检索](https://blocks.newslinker.co.kr/?lang=zh&utm_source=github_blocks&utm_medium=readme&utm_campaign=search)
+[**Compare two reports in your browser →**](https://blocks.newslinker.co.kr/events/ec343bac6da?utm_source=github_blocks&utm_medium=readme&utm_campaign=chip_output) · [Connect on NewsLinker](https://newslinker.co.kr/connect?lang=en&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks) · [한국어로 검색](https://blocks.newslinker.co.kr/?lang=ko&utm_source=github_blocks&utm_medium=readme&utm_campaign=search) · [中文检索](https://blocks.newslinker.co.kr/?lang=zh&utm_source=github_blocks&utm_medium=readme&utm_campaign=search)
 
 **Did Korean chip production fall or rise?** Two reports on December 30, 2026 used different comparison periods. Open either card to check the source, publication time and paragraph.
 
@@ -13,7 +13,7 @@
 
 **韩国半导体产量到底涨了还是跌了？** 点开两张卡，核对比较月份和发言人。第二个数字是官员的估计。
 
-**Try it in an MCP client** · Streamable HTTP · Read-only · [Setup guide](CONNECT.md)
+**Try it in an MCP client** · Streamable HTTP · Read-only · [Setup guide](https://newslinker.co.kr/connect?lang=en&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks)
 
 ```text
 https://blocks.newslinker.co.kr/mcp
@@ -27,7 +27,7 @@ https://blocks.newslinker.co.kr/mcp
 
 每篇报道的要点以可独立阅读的韩语短句呈现。可用中韩英主题词、韩语关键词或数字检索，即使新出现的机构名、法规名还没有对应标签，也能搜到提炼句里的提及。引用时请附媒体、日期、段号和该篇报道的板块链接。公开接口提供改述和出处，部分报道附媒体原文链接。
 
-**Optional personal access** · [Create a Blocks key](https://newslinker.co.kr/mcp-access?lang=ko) · [中文说明](https://newslinker.co.kr/mcp-access?lang=zh)
+**Optional personal access** · [Connect with your NewsLinker account](https://newslinker.co.kr/connect?lang=ko&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks) · [中文接入](https://newslinker.co.kr/connect?lang=zh&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks)
 
 You can still connect anonymously. For account-level usage records, select **Blocks** and your client when creating a key. Use the client's secure header settings to send `Authorization: Bearer <personal-key>` to the Blocks endpoint. Never paste a key into a prompt, URL or repository. [How usage is recorded](https://newslinker.co.kr/privacy?lang=ko)
 
@@ -41,7 +41,7 @@ The [Korean news briefing](https://blocks.newslinker.co.kr/news) links directly 
 
 한국 기사에 나온 수치와 발언을 검토한 근거 카드에서 찾아 원문과 해당 문단까지 확인하는 읽기 전용 MCP 서버입니다.
 
-[한국어 연결 안내](https://newslinker.co.kr/connect?lang=ko) · [Install in your AI app](CONNECT.md) · [Tools and permissions](TOOLS.md)
+[한국어 연결 안내](https://newslinker.co.kr/connect?lang=ko&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks) · [Install in your AI app](https://newslinker.co.kr/connect?lang=en&utm_source=github_blocks&utm_medium=readme&utm_campaign=connect#blocks) · [Tools and permissions](TOOLS.md)
 
 The default remote connector offers six read-only tools over Streamable HTTP. For search across headlines, coverage analysis and interview preparation, use [NewsLinker Newsroom](https://github.com/NJ-A2A/newslinker-newsroom-mcp).
 
